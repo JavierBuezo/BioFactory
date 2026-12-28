@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BioFactory · Laboratorio molecular vegetal</title>
-<link rel="stylesheet" href="style.css?v=2.1">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -16,8 +16,22 @@
 </header>
 <main>
   <section class="mission">
-    <div class="mission-copy"><div class="eyebrow" id="missionLabel">ENCARGO</div><strong id="goal"></strong><p id="status" class="status" aria-live="polite"></p></div>
-    <div class="mission-actions"><button id="skip">Saltar ejercicio <span aria-hidden="true">»</span></button><button id="reset">Reiniciar</button><button id="pause" aria-pressed="false">Pausar / continuar</button></div>
+    <div class="mission-copy">
+      <div class="eyebrow" id="missionLabel">ENCARGO</div>
+      <h2 id="goal"></h2>
+      <p id="instruction"></p>
+      <div id="missionSequences" class="mission-sequences">
+        <div class="mission-target"><span id="targetLabel">Objetivo</span><div id="target" class="target-chain"></div></div>
+        <div id="defectPanel" class="mission-target defect" hidden><span>Péptido defectuoso</span><div id="defect" class="target-chain"></div></div>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="mission-actions">
+      <button id="skip">Saltar ejercicio <span aria-hidden="true">»</span></button>
+      <button id="reset">Reiniciar</button>
+      <button id="pause" aria-pressed="false" disabled>Pausar</button>
+    </div>
+    <div id="completion" class="completion" hidden role="status"><div><strong>✓ ¡Ejercicio completado!</strong><span id="completionText"></span></div><button id="next">Siguiente ejercicio →</button></div>
   </section>
   <div class="workspace">
     <div class="lab">
@@ -26,6 +40,13 @@
         <div class="cell-interior">
           <div class="nucleus">
             <div class="organelle-heading"><span class="sprite nucleus-art" aria-hidden="true"></span><div><h2>Núcleo</h2><small>Envoltura nuclear</small></div></div>
+            <div class="builder">
+              <div class="builder-row">
+                <div><h3>Nucleótidos de ADN</h3><div id="bank" class="nucleotide-bank" aria-label="Nucleótidos de ADN"></div></div>
+                <div class="draft-box"><div id="draftLabel" class="strand-label">Nuevo triplete</div><div id="draft" class="draft" aria-label="Triplete en construcción"></div></div>
+              </div>
+              <div class="builder-tools"><button id="undo" type="button" disabled>↶ Deshacer base</button><button id="delete" type="button" disabled>Eliminar triplete</button></div>
+            </div>
             <div class="chromatin">
               <div class="strand-label"><span>ADN codificante</span><span>5′ → 3′</span></div>
               <div id="dna" class="seq dna-track muted" tabindex="0" aria-label="Hebra codificante de ADN"></div>
@@ -33,7 +54,13 @@
               <div class="strand-label template-label"><span>ADN molde</span><span>3′ → 5′</span></div>
               <div id="template" class="seq dna-track template-track" aria-label="Hebra molde de ADN"></div>
             </div>
-            <button type="button" class="machine pol-machine" id="pol" aria-label="ARN polimerasa · transcribir ADN"><span class="sprite pol-art machine-art" aria-hidden="true"></span><span class="machine-label"><strong>ARN polimerasa</strong><small>Arrastra al ADN o pulsa</small></span><span class="act-arrow" aria-hidden="true">↓</span></button>
+            <div class="machine-stage pol-stage" id="polStage">
+              <div class="stage-head"><h3>ARN polimerasa</h3><span id="polCounter" class="stage-counter" aria-hidden="true"></span></div>
+              <div class="feed-window" aria-hidden="true"><div class="feed" id="polFeed"></div></div>
+              <button type="button" class="machine stage-machine" id="pol" aria-label="ARN polimerasa · transcribir ADN"><span class="sprite pol-art machine-art" aria-hidden="true"></span><span class="machine-caption">Transcribir ADN</span></button>
+              <div class="read-head" aria-hidden="true"></div>
+              <div id="polOut" class="machine-output" aria-hidden="true"></div>
+            </div>
             <div class="rna-zone">
               <div class="strand-label"><span>ARNm</span><span>5′ → 3′</span></div>
               <div id="rna" class="seq rna-track" aria-label="ARN mensajero"></div>
@@ -41,9 +68,18 @@
           </div>
           <div class="cyto">
             <div class="cyto-heading"><h2>Citoplasma</h2><span class="sprite chloroplast ambient" aria-hidden="true"></span></div>
-            <div class="transport"><span>ARNm</span><div class="transport-line" aria-hidden="true">·······▶</div><small>5′ → 3′</small></div>
-            <button type="button" class="machine rib-machine" id="rib" aria-label="Ribosoma · traducir ARN mensajero"><span class="sprite rib-art machine-art" aria-hidden="true"></span><span class="machine-label"><strong>Ribosoma</strong><small>Arrastra el ARNm o pulsa</small></span></button>
-            <div id="trna" class="seq trna-zone" aria-label="ARN de transferencia"></div>
+            <div class="amino-depot">
+              <h3>Aminoácidos</h3><div id="aa" class="amino-bank" aria-label="Almacén de aminoácidos"></div>
+            </div>
+            <div class="transport"><span>ARNm del núcleo</span><span class="transport-line" aria-hidden="true">·······▶</span><small>5′ → 3′</small></div>
+            <div class="machine-stage rib-stage" id="ribStage">
+              <div class="stage-head"><h3>Ribosoma</h3><span id="ribCounter" class="stage-counter" aria-hidden="true"></span></div>
+              <div class="feed-window" aria-hidden="true"><div class="feed" id="ribFeed"></div></div>
+              <button type="button" class="machine stage-machine" id="rib" aria-label="Ribosoma · traducir ARN mensajero"><span class="sprite rib-art machine-art" aria-hidden="true"></span><span class="machine-caption">Traducir ARNm</span></button>
+              <div class="read-head" aria-hidden="true"></div>
+              <div id="ribOut" class="machine-output" aria-hidden="true"></div>
+            </div>
+            <div id="trna" class="trna-zone" aria-label="ARN de transferencia"></div>
             <div class="product">
               <div class="product-title"><span class="sprite protein-art" aria-hidden="true"></span><h3>Péptido</h3></div>
               <div id="protein" class="seq protein-track" aria-label="Péptido sintetizado"></div>
@@ -51,21 +87,12 @@
           </div>
         </div>
       </section>
-      <section class="inventory">
-        <div class="panel-heading"><h2>Almacén de tripletes de ADN</h2><button id="delete">Eliminar seleccionado</button></div>
-        <small>Pulsa o arrastra al ADN. Selecciona un triplete para sustituirlo.</small>
-        <div id="bank" class="bank triplet-bank" aria-label="Tripletes de ADN"></div>
-        <div class="panel-heading amino-heading"><h2>Almacén de aminoácidos</h2></div>
-        <div id="aa" class="bank amino-bank" aria-label="Aminoácidos"></div>
-        <small>El ARNt lleva los aminoácidos al ribosoma automáticamente.</small>
-      </section>
     </div>
     <aside class="reference">
       <section class="genetic">
         <div class="panel-heading"><h2>Código genético</h2></div>
         <small>Codones de ARNm · 5′ → 3′</small>
         <div id="table" class="table" aria-label="Tabla del código genético"></div>
-        <small class="model-note">Modelo de fragmentos codificantes. No simula iniciación ni procesamiento del ARN; los codones STOP interrumpen la lectura.</small>
       </section>
       <section class="design-tools">
         <h2>Herramientas de diseño</h2>
@@ -77,6 +104,6 @@
     </aside>
   </div>
 </main>
-<script src="engine.js"></script><script src="game.js?v=2"></script>
+<script src="engine.js"></script><script src="game.js?v=3"></script>
 </body>
 </html>

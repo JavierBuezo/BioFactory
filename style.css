@@ -85,3 +85,135 @@ body.paused *{animation-play-state:paused!important}body.paused #pause{color:#21
  .trna-zone{min-height:46px}.product-title .sprite{width:36px;height:36px}
  .genetic .table{gap:2px;margin:7px 0}.genetic .table span{min-height:27px;padding:2px 1px}
 }
+
+/* V3 — the cell is the workbench, not a row of unrelated panels. */
+[hidden]{display:none!important}
+.mission{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 12px}
+.mission-copy{min-width:0}.mission-copy h2{color:var(--gold);font-size:1.04rem;line-height:1.25;margin:3px 0 4px}
+#instruction{font-size:.76rem;line-height:1.4;color:#d4e6d0}
+.mission-actions{align-items:flex-start;padding-top:5px}
+.mission-sequences{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:6px 0}
+.mission-target{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.mission-target>span{font-size:.69rem;color:#c9e6b1;font-weight:bold}
+.mission-target.defect>span{color:#f3b59d}
+.target-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.mini-triplet{display:inline-flex;align-items:center;justify-content:center;gap:1px;flex:none;padding:2px;background:#1a3b2e;border:1px solid #6f9c65}
+.mini-triplet .base{height:17px;min-width:13px;font-size:.7rem;box-shadow:inset 0 2px 0 #ffffff35}
+.residue{display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--aa-color,#b4d876);color:#182921;font-size:.72rem;font-weight:bold;padding:4px 5px;border:2px solid #37503a;border-radius:35%;min-width:32px;min-height:26px;box-shadow:inset 0 2px 0 #ffffff50,inset 0 -2px 0 #0002}
+.status[data-tone=warn]{color:#ffcbab}.status[data-tone=good]{color:#cfe99b}
+.completion{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;background:#335a31;border:2px solid #b6df62;box-shadow:3px 3px #122819;animation:complete-in .3s ease-out both}
+.completion>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.completion strong{margin:0;color:#e3fbb7;font-size:1rem}
+.completion span{font-size:.76rem;color:#d4ebc9}
+.completion button{background:#b6df62;border-color:#def4ab;color:#1b3421;font-size:.8rem;font-weight:bold;padding:6px 10px;white-space:nowrap}
+@keyframes complete-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.lab .cell{margin-bottom:5px}
+.cell-interior{align-items:stretch}
+.nucleus{justify-content:flex-start;gap:6px;padding:12px clamp(14px,2.1vw,30px) 25px;border-radius:43% 43% 36% 36% / 14% 14% 12% 12%;min-height:0}
+.organelle-heading{min-height:51px;gap:5px}.organelle-heading .sprite{width:55px;height:55px}
+.organelle-heading h2{font-size:1.12rem}
+.builder{padding:7px 8px;background:#183c3c;border:2px solid #527f71;box-shadow:2px 2px #153431}
+.builder-row{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.builder h3,.amino-depot h3{font-size:.73rem;color:#e3edcc;margin:0 0 4px}
+#bank.nucleotide-bank{display:flex;gap:4px;align-items:center;margin:0}
+.nucleotide-bank .nucleotide{padding:3px;box-shadow:2px 2px #102d23}
+.nucleotide-bank .base{width:29px;height:33px;font-size:1.05rem}
+.draft-box{border-left:1px solid #709184;padding-left:9px;min-width:96px;text-align:center}
+.draft-box .strand-label{justify-content:center;color:#e4d59d;white-space:normal}
+.draft{display:flex;justify-content:center;align-items:center;gap:3px;margin-top:3px;min-height:33px}
+.draft .base{min-width:22px;height:29px;font-size:.9rem}
+.draft .empty-base{background:#294f48;color:#a0b7a5;border:1px dashed #7d9881;box-shadow:none;text-shadow:none}
+.builder-tools{display:flex;gap:4px;justify-content:space-between;margin-top:6px;flex-wrap:wrap}
+.builder-tools button{font-size:.65rem;padding:3px 5px;line-height:1.15;background:#315947}
+.builder-tools button:disabled{opacity:.42}
+.chromatin{padding:5px 7px}.dna-track{min-height:32px;padding:2px}.strand-label{font-size:.66rem}.base-pairs{height:4px}
+.rna-zone{padding:5px 7px}.rna-track{min-height:33px;padding:2px}
+.amino-depot{border:2px solid #9ab572;background:#204f3a;padding:6px 7px;box-shadow:2px 2px #254831;max-width:100%}
+#aa.amino-bank{margin:3px 0 0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+#aa .piece.amino{padding:2px 0;min-width:0;min-height:29px;font-size:.65rem;line-height:1.1;transition:filter .15s,transform .15s}
+#aa .chosen-amino{filter:brightness(1.35);transform:translateY(-2px);outline:2px solid #fff3a7;outline-offset:1px}
+.cyto{gap:5px;justify-content:flex-start;padding:6px 3px 0}
+.cyto-heading{min-height:40px}.ambient{width:44px;height:44px}
+.transport{margin:0;font-size:.66rem;gap:4px}.transport-line{font-size:.83rem}
+.machine-stage{position:relative;min-width:0;min-height:145px;border:2px solid #588878;background:#173f3b99;overflow:hidden;isolation:isolate}
+.rib-stage{min-height:175px;background:#1845379c;border-color:#80aa6b}
+.stage-head{position:absolute;z-index:4;top:5px;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.stage-head h3{color:#f2dfa7;font-size:.79rem}.stage-counter{font-size:.68rem;color:#f8df8c}
+.stage-machine.machine{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:2px solid transparent;box-shadow:none;background:transparent;z-index:2;cursor:pointer;text-align:center}
+.stage-machine.machine:disabled{opacity:1;cursor:default}
+.stage-machine.machine:not(:disabled):hover,.stage-machine.machine:focus-visible,.stage-machine.machine.hot{background:#77ad6922;border:2px dashed #d1eaa8;outline:none}
+.stage-machine .machine-art{position:absolute;left:50%;top:12px;width:103px;height:103px;transform:translateX(-50%);filter:drop-shadow(3px 3px 0 #12342688);transition:filter .2s}
+.stage-machine:hover .machine-art{transform:translateX(-50%);filter:drop-shadow(0 0 5px #dafa9c66)}
+.rib-stage .machine-art{width:130px;height:130px;top:12px}
+.stage-machine .machine-caption{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);font-size:.77rem;white-space:nowrap;color:#e8f4d0;background:#315445;padding:3px 7px;border:1px solid #86b268}
+.stage-machine.working .machine-art{animation:machine-pulse 1s ease-in-out infinite;filter:drop-shadow(0 0 4px #bce37770)}
+@keyframes machine-pulse{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-2px)}}
+.processing .machine-caption{opacity:0}
+.feed-window{display:none;position:absolute;z-index:1;left:0;right:0;top:44px;height:49px;overflow:hidden;align-items:center;background:linear-gradient(180deg,transparent 0,#163a2d9c 12%,#163a2d9c 88%,transparent 100%);pointer-events:none}
+.rib-stage .feed-window{top:67px;height:36px}
+.processing .feed-window{display:flex}
+.feed{position:absolute;display:flex;align-items:center;left:50%;top:50%;margin-top:-22px;gap:0;will-change:transform}
+.rib-stage .feed{margin-top:-13px}
+.feed-group{width:64px;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.feed-group .mini-triplet{position:relative;padding:1px}
+.feed-group .mini-triplet::after{content:"";position:absolute;right:-11px;top:50%;height:2px;width:10px;background:#b2bfa2}
+.feed-group .base{height:16px;min-width:13px;font-size:.63rem}
+.coding-feed{opacity:.6}.template-feed{border-color:#e8cc80}.rna-feed{border-color:#e4b85e}
+.feed-group.active-feed .template-feed,.feed-group.active-feed .rna-feed{background:#c59c5b;border-color:#ffe8a6;box-shadow:0 0 0 2px #f4d68288}
+.read-head{display:none;position:absolute;z-index:3;top:40px;height:55px;left:50%;width:61px;transform:translateX(-50%);border-left:2px solid #edcd7c;border-right:2px solid #edcd7c;border-radius:3px;pointer-events:none;opacity:.65}
+.rib-stage .read-head{top:63px;height:43px}
+.processing .read-head{display:block}
+.machine-output{position:absolute;bottom:5px;left:5px;right:5px;z-index:3;display:flex;align-items:center;justify-content:center;gap:2px;min-height:24px;pointer-events:none;overflow:hidden}
+.machine-output:empty{display:none}
+.machine-output .residue{min-height:22px;min-width:27px;font-size:.65rem;padding:2px 3px}
+.machine-output .mini-triplet{border-color:#e3ce83}
+.emerging{animation:emerge .33s ease-out both}
+.fresh{animation:emerge .3s ease-out both}
+@keyframes emerge{from{opacity:.15;translate:9px -5px}to{opacity:1;translate:0 0}}
+.trna-zone{min-height:24px;justify-content:center;text-align:center;align-content:center;color:#dcf4be;font-size:.67rem;padding:2px}
+.trna-zone:empty::after{display:none}
+.product{margin-top:auto;min-height:58px;padding:4px 7px 7px}
+.product-title .sprite{width:34px;height:34px}.product-title h3{font-size:.87rem}
+.protein-track{min-height:33px}.protein-track .piece.protein{min-height:34px;min-width:34px;font-size:.72rem}
+.flight{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%);will-change:left,top,opacity}
+.transported-chain{display:flex;max-width:65vw;overflow:hidden;gap:2px;background:#345a40e8;padding:4px;border:1px solid #f3d37e;box-shadow:2px 2px #132f22}
+.flying-adapter{position:relative;display:grid;place-items:center;filter:drop-shadow(2px 2px #12291b80)}
+.flying-adapter .sprite{width:66px;height:66px}
+.flying-adapter .residue{position:absolute;top:-6px;left:46px;min-height:23px}
+@media(min-width:851px){
+ .cell-interior{padding:9px}
+ .nucleus{padding:9px clamp(15px,2.2vw,29px) 22px}
+ .organelle-heading{min-height:53px}.organelle-heading .sprite{width:57px;height:57px}
+ .stage-machine .machine-art{width:103px;height:103px}
+ .rib-stage .machine-art{width:130px;height:130px}
+ .reference .genetic .table{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:1060px) and (min-width:851px){
+ #aa.amino-bank{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .nucleus{padding-inline:13px}
+ .nucleotide-bank .base{width:24px}
+ .draft .base{min-width:18px}
+ .mission{grid-template-columns:minmax(0,1fr)}
+ .mission-actions{justify-content:flex-start}
+}
+@media(max-width:850px){
+ .reference{grid-template-columns:1fr 1fr}.mission{grid-template-columns:1fr}
+ .mission-actions{justify-content:flex-start}
+ .nucleus{padding-inline:14px}
+ #aa.amino-bank{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .nucleotide-bank .base{width:24px}
+}
+@media(max-width:580px){
+ .reference{grid-template-columns:1fr}
+ .completion{align-items:flex-start;flex-direction:column}
+ .nucleus{border-radius:26% 26% 20% 20% / 10% 10% 10% 10%;padding-inline:15px}
+ #aa.amino-bank{grid-template-columns:repeat(10,minmax(0,1fr))}
+ .nucleotide-bank .base{width:26px}
+ .draft-box{min-width:83px}
+ .draft .base{min-width:18px}
+}
+@media(max-width:370px){
+ .nucleus{padding-inline:9px}.nucleotide-bank .base{width:22px}
+ #aa.amino-bank{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.stage-machine.working .machine-art,.emerging,.fresh,.completion{animation:none!important}}

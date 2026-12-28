@@ -1,13 +1,14 @@
 # BioFactory — prototipo educativo
 
-Juego estático en español sobre transcripción y traducción. Para publicar en GitHub Pages, subir los tres archivos HTML/JS y este README a la raíz del repositorio; activar Settings → Pages → Deploy from a branch → main / root. No requiere instalación ni dependencias externas.
+Juego estático en español sobre el flujo ADN → ARNm → péptido. Publicado en GitHub Pages: https://javierbuezo.github.io/BioFactory/
 
-Para probar localmente: `python -m http.server 8000` y abrir http://localhost:8000.
+## Cómo se juega
+- Pulsa A, G, T y C para construir tripletes de ADN. Al introducir la tercera base se añade automáticamente el triplete. Selecciona un triplete existente para sustituirlo.
+- Transcribe el ADN con la ARN polimerasa; traduce el ARNm con el ribosoma. Las cadenas se desplazan a través de la maquinaria y el ARNt recoge automáticamente el aminoácido en el citoplasma.
+- Completa los seis encargos de dificultad progresiva: síntesis de ARNm, síntesis de péptidos y reparación de mutaciones. El juego distingue el objetivo, el resultado y la finalización del ejercicio. Hay opción de saltar y laboratorio libre.
+- La herramienta de retrotraducción es un recurso informático separado de la célula. La degeneración del código se respeta: se aceptan tripletes sinónimos que produzcan el objetivo.
 
-Incluye seis misiones, juego libre, edición de tripletes, código genético y panel externo de retrotraducción. Modelo simplificado de fragmentos codificantes, sin iniciación ni procesamiento del ARN. El progreso se guarda localmente.
+## Desarrollo
+HTML, CSS y JavaScript nativo, sin dependencias externas. El progreso de nivel se guarda localmente. Para probar en local: `python -m http.server 8000` y abrir http://localhost:8000. El modelo representa fragmentos codificantes de forma simplificada, sin simular iniciación ni procesamiento completo del ARN; las ilustraciones no son modelos estructurales a escala. El avance por triplete es de aproximadamente un segundo, con pausa y cancelación al reiniciar. Atlas original en `assets/molecular-sprites.webp`.
 
-Estado: prototipo de desarrollo, no versión final validada. Se ha usado JavaScript nativo en lugar de Phaser. Pendiente: pruebas finales de arrastre, operaciones inválidas, juego libre, panel de diseño y animaciones a velocidad normal; revisión visual y móvil. Publicado como prototipo en GitHub Pages.
-
-## Recursos gráficos
-
-La estética botánica incorpora un atlas original de seis sprites en pixel art en `assets/molecular-sprites.webp` (núcleo, ARN polimerasa, ribosoma, ARNt, cadena peptídica y cloroplasto). El diseño se adapta a pantallas de ordenador y móvil. Los sprites son ilustraciones educativas simplificadas; no son modelos estructurales a escala.
+Pendiente: validación con estudiantes y en dispositivos táctiles reales.
