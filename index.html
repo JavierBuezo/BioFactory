@@ -1,2 +1,82 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BioFactory</title><style>
-*{box-sizing:border-box}body{margin:0;background:#182e39;color:#eff8e9;font:16px monospace}header,main{max-width:1100px;margin:auto;padding:18px}h1{color:#f6cf78;margin:0}button{font:inherit;color:inherit;background:#355969;border:2px solid #79a5a0;padding:8px;cursor:pointer;box-shadow:3px 3px #101e28}button:hover,button:focus{background:#527c83}button:disabled{opacity:.45}section{background:#254653;border:3px solid #557b79;padding:14px;margin:12px 0}.cell{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#315f55;border:5px solid #87ad77;padding:12px}.nucleus{background:#394c70;border:4px solid #9a9ac2;padding:12px}.cyto{padding:12px}.seq{min-height:44px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;overflow-wrap:anywhere}.piece{display:inline-block;padding:7px;background:#405c78;border:2px solid #b3b8d5;cursor:grab}.rna{background:#795d39;border-color:#f6cf78}.protein{background:#735775;border-color:#d7a6d0}.muted{opacity:.7}.machine{padding:16px;border:3px dashed #b4d8ad;background:#274a46;margin:10px 0;min-height:65px}.machine.hot{background:#527b62}.bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(55px,1fr));gap:5px}.bank button{padding:5px}.table{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:3px;font-size:13px}.table span{background:#203944;padding:4px}.status{min-height:48px;color:#ffdc8a}small{color:#c4d9d5} @media(max-width:700px){.cell{grid-template-columns:1fr}}  .machine{position:relative;overflow:hidden}.machine:before{content:'';display:inline-block;width:38px;height:28px;margin-right:12px;vertical-align:middle;background:#b8d6a1;clip-path:polygon(0 25%,25% 25%,25% 0,75% 0,75% 25%,100% 25%,100% 75%,75% 75%,75% 100%,25% 100%,25% 75%,0 75%)}#rib:before{background:#e9a67c;clip-path:polygon(0 50%,15% 15%,85% 15%,100% 50%,85% 85%,15% 85%)}.reading{outline:3px solid #ffdc8a;transform:translateY(5px);background:#795d39}.opening{transform:translateY(-5px)}.adapter{display:inline-flex;align-items:center;gap:8px;animation:travel 1s linear both}.adapter:before{content:'✣';font-size:34px;color:#a7e2ca}.adapter b{background:#735775;padding:7px;border:2px solid #d7a6d0}@keyframes travel{from{transform:translateX(90px);opacity:.2}to{transform:translateX(0);opacity:1}}body.paused *{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){.adapter{animation:none}} </style><header><h1>▣ BIOFACTORY</h1><p>Laboratorio molecular vegetal</p><button id="levels">Misiones</button> <button id="free">Juego libre</button> <button id="skip">Saltar ejercicio</button></header><main><section><strong id="goal"></strong><p id="status" class="status" aria-live="polite"></p><button id="reset">Reiniciar secuencias</button> <button id="pause">Pausar / continuar</button></section><div class="cell"><div class="nucleus"><h2>Núcleo</h2><small>ADN codificante · 5′ → 3′</small><div id="dna" class="seq muted" tabindex="0"></div><small>ADN molde · 3′ → 5′</small><div id="template" class="seq"></div><div class="machine" id="pol" tabindex="0">▣ ARN polimerasa · arrastra sobre el ADN o pulsa aquí</div><small>ARNm · 5′ → 3′</small><div id="rna" class="seq"></div></div><div class="cyto"><h2>Citoplasma</h2><div class="machine" id="rib" tabindex="0">▣ Ribosoma · arrastra el ARNm aquí o pulsa</div><div id="trna" class="seq"></div><h3>Péptido</h3><div id="protein" class="seq"></div></div></div><section><h3>Almacén de tripletes de ADN</h3><small>Pulsa o arrastra al ADN. Selecciona un triplete del ADN para sustituirlo desde el almacén.</small><button id="delete">Eliminar triplete seleccionado</button><div id="bank" class="bank"></div><h3>Almacén de aminoácidos</h3><div id="aa" class="bank"></div><small>Los aminoácidos son transportados automáticamente por ARNt durante la traducción.</small></section><section><h3>Código genético · codones de ARNm</h3><div id="table" class="table"></div><p><small>Modelo de fragmentos codificantes: no simula iniciación, procesamiento ni terminación completa. Los codones de parada interrumpen la lectura.</small></p></section><section><h3>Herramientas de diseño · fuera de la célula</h3><p><small>Retrotraducción informática, no un proceso celular. Introduce aminoácidos en código de una letra.</small></p><label for="design">Péptido (p. ej. MAGL)</label> <input id="design" maxlength="30" autocomplete="off"> <button id="designRun">Consultar ADN posible</button><div id="designResult" aria-live="polite"></div></section></main><script src="engine.js"></script><script src="game.js"></script></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioFactory · Laboratorio molecular vegetal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="sprite chloroplast brand-sprite" aria-hidden="true"></span><div><h1>BIO<span>FACTORY</span></h1><p>Laboratorio molecular vegetal</p></div></div>
+  <nav aria-label="Modo de juego">
+    <button id="levels" class="nav-mode" aria-pressed="true">Misiones</button>
+    <button id="free" class="nav-mode" aria-pressed="false">Juego libre</button>
+  </nav>
+</header>
+<main>
+  <section class="mission">
+    <div class="mission-copy"><div class="eyebrow" id="missionLabel">ENCARGO</div><strong id="goal"></strong><p id="status" class="status" aria-live="polite"></p></div>
+    <div class="mission-actions"><button id="skip">Saltar ejercicio <span aria-hidden="true">»</span></button><button id="reset">Reiniciar</button><button id="pause" aria-pressed="false">Pausar / continuar</button></div>
+  </section>
+  <div class="workspace">
+    <div class="lab">
+      <section class="cell" aria-label="Célula vegetal">
+        <div class="cell-title"><h2>Célula vegetal</h2><span class="wall-label">Pared celular</span></div>
+        <div class="cell-interior">
+          <div class="nucleus">
+            <div class="organelle-heading"><span class="sprite nucleus-art" aria-hidden="true"></span><div><h2>Núcleo</h2><small>Envoltura nuclear</small></div></div>
+            <div class="chromatin">
+              <div class="strand-label"><span>ADN codificante</span><span>5′ → 3′</span></div>
+              <div id="dna" class="seq dna-track muted" tabindex="0" aria-label="Hebra codificante de ADN"></div>
+              <div class="base-pairs" aria-hidden="true"></div>
+              <div class="strand-label template-label"><span>ADN molde</span><span>3′ → 5′</span></div>
+              <div id="template" class="seq dna-track template-track" aria-label="Hebra molde de ADN"></div>
+            </div>
+            <button type="button" class="machine pol-machine" id="pol" aria-label="ARN polimerasa · transcribir ADN"><span class="sprite pol-art machine-art" aria-hidden="true"></span><span class="machine-label"><strong>ARN polimerasa</strong><small>Arrastra al ADN o pulsa</small></span><span class="act-arrow" aria-hidden="true">↓</span></button>
+            <div class="rna-zone">
+              <div class="strand-label"><span>ARNm</span><span>5′ → 3′</span></div>
+              <div id="rna" class="seq rna-track" aria-label="ARN mensajero"></div>
+            </div>
+          </div>
+          <div class="cyto">
+            <div class="cyto-heading"><h2>Citoplasma</h2><span class="sprite chloroplast ambient" aria-hidden="true"></span></div>
+            <div class="transport"><span>ARNm</span><div class="transport-line" aria-hidden="true">·······▶</div><small>5′ → 3′</small></div>
+            <button type="button" class="machine rib-machine" id="rib" aria-label="Ribosoma · traducir ARN mensajero"><span class="sprite rib-art machine-art" aria-hidden="true"></span><span class="machine-label"><strong>Ribosoma</strong><small>Arrastra el ARNm o pulsa</small></span></button>
+            <div id="trna" class="seq trna-zone" aria-label="ARN de transferencia"></div>
+            <div class="product">
+              <div class="product-title"><span class="sprite protein-art" aria-hidden="true"></span><h3>Péptido</h3></div>
+              <div id="protein" class="seq protein-track" aria-label="Péptido sintetizado"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="inventory">
+        <div class="panel-heading"><h2>Almacén de tripletes de ADN</h2><button id="delete">Eliminar seleccionado</button></div>
+        <small>Pulsa o arrastra al ADN. Selecciona un triplete para sustituirlo.</small>
+        <div id="bank" class="bank triplet-bank" aria-label="Tripletes de ADN"></div>
+        <div class="panel-heading amino-heading"><h2>Almacén de aminoácidos</h2></div>
+        <div id="aa" class="bank amino-bank" aria-label="Aminoácidos"></div>
+        <small>El ARNt lleva los aminoácidos al ribosoma automáticamente.</small>
+      </section>
+    </div>
+    <aside class="reference">
+      <section class="genetic">
+        <div class="panel-heading"><h2>Código genético</h2></div>
+        <small>Codones de ARNm · 5′ → 3′</small>
+        <div id="table" class="table" aria-label="Tabla del código genético"></div>
+        <small class="model-note">Modelo de fragmentos codificantes. No simula iniciación ni procesamiento del ARN; los codones STOP interrumpen la lectura.</small>
+      </section>
+      <section class="design-tools">
+        <h2>Herramientas de diseño</h2>
+        <small>Retrotraducción informática · fuera de la célula</small>
+        <label for="design">Péptido (p. ej. MAGL)</label>
+        <div class="design-input"><input id="design" maxlength="30" autocomplete="off" placeholder="MAGL"><button id="designRun">Consultar</button></div>
+        <div id="designResult" aria-live="polite"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<script src="engine.js"></script><script src="game.js"></script>
+</body>
+</html>
