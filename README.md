@@ -12,3 +12,6 @@ Juego estático en español sobre el flujo ADN → ARNm → péptido. Publicado 
 HTML, CSS y JavaScript nativo, sin dependencias externas. El progreso de nivel se guarda localmente. Para probar en local: `python -m http.server 8000` y abrir http://localhost:8000. El modelo representa fragmentos codificantes de forma simplificada, sin simular iniciación ni procesamiento completo del ARN; las ilustraciones no son modelos estructurales a escala. El avance por triplete es de aproximadamente un segundo, con pausa y cancelación al reiniciar. Atlas original en `assets/molecular-sprites.webp`.
 
 Pendiente: validación con estudiantes y en dispositivos táctiles reales.
+
+## Moléculas y sonido
+El ADN es una única doble hebra antiparalela con pares de bases unidos. Las moléculas completas (ADN, ARNm, péptido) son cadenas arrastrables con un modelo sencillo de partículas y restricciones de longitud. Arrastrar una cadena compatible a una máquina inicia el proceso; las combinaciones incompatibles se rechazan. El ADN nuclear no queda depositado en el citoplasma. Las cadenas pueden recogerse con el botón correspondiente. Hay acceso alternativo pulsando las máquinas. Los efectos de interfaz se sintetizan con Web Audio y se pueden desactivar.

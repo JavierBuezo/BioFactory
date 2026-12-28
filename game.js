@@ -7,7 +7,9 @@ const beadColors = ['#c5df7a','#f0b185','#7ed1ba','#e3c36d','#dba3bb','#a5c9e5']
 const pretty = s => [...s].map(a => names[a]).join('–');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const aminoButtons = new Map(), nucleotideButtons = [];
-const status = (s, tone = '') => { $('status').textContent = s; $('status').dataset.tone = tone; };
+let molecules = null;
+const soundFx = createLabSound($('sound'));
+const status = (s, tone = '') => { $('status').textContent = s; $('status').dataset.tone = tone; if(tone==='warn')soundFx.play('error'); };
 const make = (tag, cls, content = '') => { const el = document.createElement(tag); el.className = cls; if(content) el.textContent = content; return el; };
 function baseTile(n) {
   const tile = make('span', 'base', n); tile.dataset.base = n; return tile;
@@ -32,12 +34,14 @@ function piece(s, kind, fn) {
       const a = Object.keys(names).find(k => names[k] === s); b.style.setProperty('--aa-color', colorFor(a));
     }
   }
-  b.draggable = true; b.onclick = fn || (() => {});
+  b.draggable = ['nucleotide','amino'].includes(kind); b.onclick = fn || (() => {});
   b.ondragstart = e => { if (busy) { e.preventDefault(); return; } e.dataTransfer.setData('text/plain', kind+':'+s); };
   return b;
 }
 function setDone(value) {
+  const newlyDone = value && !finished;
   finished = value;
+  if(newlyDone)soundFx.play('success');
   $('completion').hidden = !value;
   $('next').disabled = busy || !value;
   if (value) {
@@ -62,33 +66,41 @@ function renderDraft() {
   for (let i=0;i<3;i++) $('draft').append(i < draft.length ? baseTile(draft[i]) : make('span','base empty-base','·'));
   controls();
 }
-function renderDNA() {
-  $('dna').replaceChildren(); $('template').replaceChildren();
-  for (let i=0;i<dna.length;i+=3) {
-    const s = dna.slice(i,i+3);
-    const tile = piece(s, 'dna', () => selectTriplet(i));
-    tile.setAttribute('aria-pressed', String(selected === i));
-    if (selected === i) tile.classList.add('selected');
-    tile.ondragover = e => e.preventDefault();
-    tile.ondrop = e => {
-      const v = e.dataTransfer.getData('text/plain');
-      if (v.startsWith('nucleotide:') && !busy) {
-        e.preventDefault(); e.stopPropagation();
-        if (selected !== i) selectTriplet(i);
+function duplexUnit(s, editable=false,index=0) {
+  const group=make('div','duplex-unit'+(editable?' duplex-triplet':''));
+  if(editable)group.dataset.part=String(index/3);
+  const a=editable?piece(s,'dna',()=>selectTriplet(index)):tripletDisplay(s);
+  const t=editable?piece(complement(s),'template',()=>selectTriplet(index)):tripletDisplay(complement(s));
+  a.classList.add('duplex-top');t.classList.add('duplex-bottom');
+  const bridge=make('span','pair-bridge');bridge.setAttribute('aria-hidden','true');
+  for(const n of s) {
+    const rung=make('span','bond');rung.dataset.bonds=(n==='A'||n==='T')?'2':'3';bridge.append(rung);
+  }
+  group.append(a,bridge,t);
+  if(editable){
+    a.setAttribute('aria-pressed',String(selected===index));t.setAttribute('aria-pressed',String(selected===index));
+    if(selected===index)group.classList.add('selected');
+    group.ondragover=e=>{if(!busy)e.preventDefault();};
+    group.ondrop=e=>{
+      const v=e.dataTransfer.getData('text/plain');
+      if(v.startsWith('nucleotide:')&&!busy){
+        e.preventDefault();e.stopPropagation();
+        if(selected!==index)selectTriplet(index);
         addBase(v.slice(11));
       }
     };
-    $('dna').append(tile);
-    const t = piece(complement(s),'template',() => selectTriplet(i));
-    if(selected === i) t.classList.add('selected');
-    $('template').append(t);
   }
+  return group;
+}
+function renderDNA() {
+  $('dna').replaceChildren();
+  for(let i=0;i<dna.length;i+=3)$('dna').append(duplexUnit(dna.slice(i,i+3),true,i));
   renderDraft();
 }
 function renderRNA(fresh = false) {
   $('rna').replaceChildren();
   for(let i=0;i<rna.length;i+=3) {
-    const b = piece(rna.slice(i,i+3),'rna');
+    const b = piece(rna.slice(i,i+3),'rna'); b.dataset.part=String(i/3);
     if(fresh && i+3 >= rna.length) b.classList.add('fresh');
     $('rna').append(b);
   }
@@ -96,24 +108,24 @@ function renderRNA(fresh = false) {
 function renderProtein(fresh = false) {
   $('protein').replaceChildren();
   [...protein].forEach((a,i) => {
-    const b = piece(names[a],'protein');
+    const b = piece(names[a],'protein'); b.dataset.part=String(i);
     if(fresh && i === protein.length-1) b.classList.add('fresh');
     $('protein').append(b);
   });
 }
 function clearProducts() {
-  rna = protein = ''; renderRNA(); renderProtein(); setDone(false);
+  molecules?.clear(); rna = protein = ''; renderRNA(); renderProtein(); setDone(false);
 }
 function selectTriplet(i) {
   if(busy) return;
-  selected = selected === i ? -1 : i; draft = '';
+  molecules?.dock('dna'); selected = selected === i ? -1 : i; draft = '';
   renderDNA();
   status(selected >= 0 ? 'Selecciona tres bases nuevas para sustituir el triplete.' : 'Construye un nuevo triplete con A, G, T y C.');
 }
 function addBase(n) {
   if(busy || !'AGTC'.includes(n) || n.length !== 1) return;
   if(selected < 0 && dna.length >= 90) {status('El fragmento está completo (30 tripletes).','warn'); return;}
-  draft += n; renderDraft();
+  draft += n; soundFx.play(draft.length===3?'join':'base'); renderDraft();
   if(draft.length === 3) {
     const replacing = selected >= 0;
     if(replacing) dna = dna.slice(0,selected) + draft + dna.slice(selected+3);
@@ -133,13 +145,13 @@ function missionPrompt() {
   $('target').replaceChildren(); $('defect').replaceChildren();
   if(free) {
     $('goal').textContent = 'Laboratorio libre';
-    $('instruction').textContent = 'Construye ADN, transcríbelo y traduce el ARNm. Prueba las herramientas y modifica las secuencias.';
+    $('instruction').textContent = 'Construye ADN y mueve las cadenas por la célula. Arrástralas a la maquinaria o pulsa el orgánulo.';
     return;
   }
   const m = missions[level];
   if(m.type === 'rna') {
     $('goal').textContent = 'Obtén el ARNm indicado';
-    $('instruction').textContent = 'Construye el ADN con las cuatro bases y utiliza la ARN polimerasa para obtener el ARNm objetivo.';
+    $('instruction').textContent = 'Construye el ADN con las cuatro bases. Arrástralo a la ARN polimerasa o pulsa la enzima para obtener el ARNm objetivo.';
     $('targetLabel').textContent = 'ARNm objetivo · 5′ → 3′';
     for(let i=0;i<m.target.length;i+=3) $('target').append(tripletDisplay(m.target.slice(i,i+3)));
   } else {
@@ -152,7 +164,7 @@ function missionPrompt() {
       for(const a of translate(transcribe(m.start))) $('defect').append(bead(a));
     } else {
       $('goal').textContent = 'Fabrica el péptido indicado';
-      $('instruction').textContent = 'Diseña el ADN, transcríbelo con la ARN polimerasa y utiliza el ribosoma para obtener el péptido objetivo.';
+      $('instruction').textContent = 'Diseña el ADN y transcríbelo con la ARN polimerasa. Lleva el ARNm al ribosoma para obtener el péptido objetivo.';
     }
   }
 }
@@ -170,7 +182,7 @@ function setBusy(value) {
   controls();
 }
 function load() {
-  epoch++; selected = -1; draft = ''; setDone(false); setBusy(false); clearAnimation();
+  epoch++; molecules?.clear(); selected = -1; draft = ''; setDone(false); setBusy(false); clearAnimation();
   dna = free ? '' : missions[level].start; rna = protein = '';
   $('levels').setAttribute('aria-pressed', String(!free)); $('free').setAttribute('aria-pressed', String(free));
   missionPrompt(); renderDNA(); renderRNA(); renderProtein();
@@ -221,7 +233,7 @@ function feedChain(id, sequence, double = false) {
   for(let i=0;i<sequence.length;i+=3) {
     const group = make('span','feed-group'+(double?' double-feed':''));
     if(double) {
-      group.append(tripletDisplay(sequence.slice(i,i+3),'coding-feed'),tripletDisplay(complement(sequence.slice(i,i+3)),'template-feed'));
+      group.append(duplexUnit(sequence.slice(i,i+3)));
     } else group.append(tripletDisplay(sequence.slice(i,i+3),'rna-feed'));
     feed.append(group);
   }
@@ -236,7 +248,7 @@ function markRead(id,i) {
 }
 function markDNA(i) {
   document.querySelectorAll('.reading,.opening').forEach(el=>el.classList.remove('reading','opening'));
-  $('template').children[i]?.classList.add('reading'); $('dna').children[i]?.classList.add('opening');
+  const unit=$('dna').children[i];unit?.classList.add('opening');unit?.children[2]?.classList.add('reading');
 }
 function outputRNA() {
   const out=$('polOut');out.replaceChildren();
@@ -260,7 +272,7 @@ async function transcription() {
   if(busy) return;
   if(draft) {status('Completa las tres bases del triplete antes de transcribir.','warn');return;}
   if(!dna) {status('La ARN polimerasa necesita una cadena de ADN.','warn');return;}
-  setDone(false);setBusy(true);rna=protein='';renderRNA();renderProtein();clearAnimation();
+  molecules?.clear();setDone(false);setBusy(true);rna=protein='';renderRNA();renderProtein();clearAnimation();
   const e=epoch, seq=transcribe(dna), count=dna.length/3;
   $('polStage').classList.add('processing');$('pol').classList.add('working');feedChain('polFeed',dna,true);
   status('Transcribiendo el ADN molde (3′ → 5′)...');
@@ -270,25 +282,28 @@ async function transcription() {
     if(!await animate(1000,e,p=>{
       moveFeed('polFeed',i,p);
       const n=Math.min(3,Math.floor(p*3+0.001));
-      if(n>made){rna+=seq.slice(i*3+made,i*3+n);made=n;renderRNA(true);outputRNA();}
+      if(n>made){rna+=seq.slice(i*3+made,i*3+n);made=n;renderRNA(true);outputRNA();if(n===3)soundFx.play('process');}
     })) return;
   }
   clearAnimation();setBusy(false);renderRNA();result('rna');
 }
-async function translation() {
+async function translation(viaDrag=false) {
   if(busy) return;
   if(draft) {status('Completa o deshaz el triplete pendiente antes de traducir.','warn');return;}
   if(!rna) {status('El ribosoma necesita ARNm, no ADN ni aminoácidos como molde.','warn');return;}
   if(!free && missions[level].type==='protein') setDone(false);
-  setBusy(true);protein='';renderProtein();clearAnimation();const e=epoch;
+  const origin=molecules?.getAnchorRect('rna')||$('rna').getBoundingClientRect();
+  molecules?.dock('rna');molecules?.dock('protein');setBusy(true);protein='';renderProtein();clearAnimation();const e=epoch;
   $('ribStage').classList.add('processing');$('rib').classList.add('working');
   feedChain('ribFeed',rna);
-  const transport=make('div','transported-chain');
-  for(let i=0;i<rna.length;i+=3) transport.append(tripletDisplay(rna.slice(i,i+3)));
-  const carrier=flight('rna-flight',transport);
-  status('El ARNm sale del núcleo hacia el ribosoma.');
-  if(!await animate(650,e,p=>{positionFlight(carrier,$('rna'),$('ribStage'),p,24);carrier.style.opacity=String(Math.min(1,(1-p)*4));}))return;
-  carrier.remove();
+  if(viaDrag!==true) {
+    const transport=make('div','transported-chain');
+    for(let i=0;i<rna.length;i+=3) transport.append(tripletDisplay(rna.slice(i,i+3)));
+    const carrier=flight('rna-flight',transport);
+    status('El ARNm sale del núcleo hacia el ribosoma.');
+    if(!await animate(650,e,p=>{positionFlight(carrier,{getBoundingClientRect:()=>origin},$('ribStage'),p,24);carrier.style.opacity=String(Math.min(1,(1-p)*4));}))return;
+    carrier.remove();
+  }
   status('Traduciendo el ARNm (5′ → 3′)...');
   const count=Math.floor(rna.length/3);
   for(let i=0;i<count;i++) {
@@ -312,10 +327,11 @@ async function translation() {
       carrier.style.opacity=String(p>0.86?Math.max(0,(1-p)/0.14):1);
     }))return;
     carrier.remove();source?.classList.remove('chosen-amino');$('rna').children[i]?.classList.remove('reading');
-    protein+=a;renderProtein(true);outputPeptide();
+    protein+=a;renderProtein(true);outputPeptide();soundFx.play('process');
   }
   clearAnimation();setBusy(false);renderProtein();result('protein');
   if(finished && missions[level].type==='rna') setDone(true);
+  molecules?.spawnNear('rna',$('ribStage'));
 }
 function drop(id,fn) {
   const el=$(id);
@@ -334,11 +350,11 @@ for(const a of Object.keys(names).filter(a=>a!=='*')) {
   aminoButtons.set(a,b);$('aa').append(b);
 }
 $('pol').draggable=true;$('pol').ondragstart=e=>{if(busy){e.preventDefault();return;}e.dataTransfer.setData('text/plain','pol:');};
-$('pol').onclick=transcription;$('rib').onclick=translation;
+$('pol').onclick=()=>transcription();$('rib').onclick=()=>translation();
 drop('dna',s=>{if(s.startsWith('nucleotide:'))addBase(s.slice(11));else if(s==='pol:')transcription();else status('El ADN se construye con los nucleótidos A, G, T y C.','warn');});
-drop('rib',s=>s.startsWith('rna:')?translation():status('El ribosoma lee ARNm.','warn'));
+drop('rib',s=>s.startsWith('rna:')?translation(true):status('El ribosoma lee ARNm.','warn'));
 drop('pol',s=>s.startsWith('dna:')||s.startsWith('template:')?transcription():status('La ARN polimerasa utiliza ADN como molde.','warn'));
-$('undo').onclick=()=>{if(!busy&&draft){draft=draft.slice(0,-1);renderDraft();status('Base retirada del triplete en construcción.');}};
+$('undo').onclick=()=>{if(!busy&&draft){draft=draft.slice(0,-1);soundFx.play('drop');renderDraft();status('Base retirada del triplete en construcción.');}};
 $('delete').onclick=removeSelected;
 $('levels').onclick=()=>{free=false;load();};$('free').onclick=()=>{free=true;load();};
 $('skip').onclick=()=>next(true);$('next').onclick=()=>next();$('reset').onclick=load;
@@ -348,4 +364,29 @@ $('designRun').onclick=()=>{
   if(!p||![...p].every(a=>names[a]&&a!=='*')){out.textContent='Introduce una secuencia válida de aminoácidos.';return;}
   reverseDesign(p).forEach((cs,i)=>{out.append(make('p','', (i+1)+'. '+names[p[i]]+': '+cs.join(' / ')));});
 };
+molecules=createMoleculePhysics({
+  scene:$('cellScene'),layer:$('moleculeLayer'),homes:{dna:$('dna'),rna:$('rna'),protein:$('protein')},
+  pol:$('polStage'),rib:$('ribStage'),nucleus:document.querySelector('.nucleus'),collect:$('collect'),
+  getSequence:kind=>({dna,rna,protein})[kind],
+  buildSegment:(kind,part)=>kind==='dna'?duplexUnit(part):kind==='rna'?tripletDisplay(part):bead(part),
+  canDrag:()=>!busy,
+  onLift:()=>soundFx.play('lift'),
+  onCollect:()=>{soundFx.play('drop');status('Cadenas recogidas.');},
+  onDrop:(kind,target)=>{
+    soundFx.play('drop');
+    if(target==='pol'){
+      if(kind==='dna')transcription();else status('La ARN polimerasa utiliza ADN como molde.','warn');
+    }else if(target==='rib'){
+      if(kind==='rna')translation(true);else status('El ribosoma lee ARNm, no ADN ni péptidos.','warn');
+    }else if(target==='outside-nucleus'){
+      status('El ADN nuclear permanece dentro del núcleo.','warn');
+    }else if(target==='outside'){
+      status('La cadena ha vuelto a su posición.');
+    }else if(target==='home'){
+      status('Cadena recogida.');
+    }else if(target==='cell'){
+      status(({dna:'ADN',rna:'ARNm',protein:'Péptido'})[kind]+' desplazado. Puedes moverlo de nuevo.');
+    }
+  }
+});
 load();
