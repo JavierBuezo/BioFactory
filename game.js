@@ -207,7 +207,7 @@ function animate(ms, e, frame) {
     let elapsed = 0, last = null;
     const tick = now => {
       if(e !== epoch) { resolve(false); return; }
-      if(last !== null && !paused) elapsed += Math.min(50, Math.max(0, now-last));
+      if(last !== null && !paused) elapsed += Math.max(0, now-last);
       last = now;
       if(!paused) frame(Math.min(1, elapsed/ms));
       if(elapsed >= ms) resolve(true); else requestAnimationFrame(tick);
