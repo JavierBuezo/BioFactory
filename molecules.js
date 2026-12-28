@@ -30,7 +30,7 @@ function solveMolecule(points,rest,bounds,anchor=null) {
   }
   for(const p of points)constrainPoint(p);
 }
-function createMoleculePhysics({scene,layer,homes,pol,rib,nucleus,collect,getSequence,buildSegment,canDrag,onDrop,onLift,onCollect}){
+function createMoleculePhysics({scene,layer,homes,pol,rib,pore,nucleus,cyto,collect,getRNARegion,getSequence,buildSegment,canDrag,onDrop,onLift,onCollect}){
   const molecules=new Map(), types=['dna','rna','protein'];
   const labels={dna:'ADN',rna:'ARNm',protein:'Péptido'};
   let pending=null,drag=null,raf=0,suppressUntil=0,lastTime=0;
@@ -46,7 +46,7 @@ function createMoleculePhysics({scene,layer,homes,pol,rib,nucleus,collect,getSeq
     m.root.remove();molecules.delete(kind);homes[kind].classList.remove('detached');
     updateCollect();
   }
-  function unHighlight(){pol.classList.remove('accepting','rejecting');rib.classList.remove('accepting','rejecting');for(const h of Object.values(homes))h.classList.remove('docking');}
+  function unHighlight(){pol.classList.remove('accepting','rejecting');rib.classList.remove('accepting','rejecting');pore?.classList.remove('accepting','rejecting');for(const h of Object.values(homes))h.classList.remove('docking');}
   function releaseCapture(id){try{if(scene.hasPointerCapture(id))scene.releasePointerCapture(id);}catch{}}
   function clear(){
     if(pending)releaseCapture(pending.id);
@@ -98,17 +98,25 @@ function createMoleculePhysics({scene,layer,homes,pol,rib,nucleus,collect,getSeq
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(tick);}
   function hit(x,y,kind){
-    if(within(x,y,pol))return 'pol';
-    if(within(x,y,rib))return 'rib';
+    if(pore&&within(x,y,pore))return 'pore';
+    if(within(x,y,pol))return kind==='rna'&&getRNARegion?.()==='cyto'?'rna-return-nucleus':'pol';
+    if(within(x,y,rib))return kind==='rna'&&getRNARegion?.()==='nucleus'?'rna-needs-pore':'rib';
     if(within(x,y,homes[kind]))return 'home';
     if(!within(x,y,scene))return 'outside';
     if(kind==='dna'&&!within(x,y,nucleus))return 'outside-nucleus';
+    if(kind==='rna'){
+      const inNucleus=within(x,y,nucleus);
+      if(getRNARegion?.()==='nucleus'&&!inNucleus)return 'rna-needs-pore';
+      if(getRNARegion?.()==='cyto'&&inNucleus)return 'rna-return-nucleus';
+    }
     return 'cell';
   }
   function highlight(target,kind){
     unHighlight();
     if(target==='pol')pol.classList.add(kind==='dna'?'accepting':'rejecting');
     if(target==='rib')rib.classList.add(kind==='rna'?'accepting':'rejecting');
+    if(target==='pore')pore?.classList.add(kind==='rna'&&getRNARegion?.()==='nucleus'?'accepting':'rejecting');
+    if(target==='rna-needs-pore')pore?.classList.add('accepting');
     if(target==='home')homes[kind].classList.add('docking');
   }
   function start(e){

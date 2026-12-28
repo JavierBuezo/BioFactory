@@ -296,3 +296,78 @@ body.paused *{animation-play-state:paused!important}body.paused #pause{color:#21
 .pol-stage.processing .machine-art{top:48px;width:108px;height:108px}
 .transcription-canvas{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .pol-stage.processing .transcription-canvas{display:block}
+
+/* V6 — the camera stays within a single cell, with a full-cell atlas and
+   two working perspectives. Both work areas remain present in close-up. */
+.camera-controls{display:flex;justify-content:center;gap:4px;padding:4px 3px 9px;flex-wrap:wrap}
+.camera-controls button{font-size:.76rem;padding:5px 10px;background:#284e39;color:#e5efcc;box-shadow:2px 2px #294831;border-color:#789957}
+.camera-controls button[aria-pressed=true]{background:#cfdf83;color:#1c3928;border-color:#e1eead;font-weight:bold}
+.cell-atlas[hidden],#cellScene[hidden],.rna-dock[hidden],.exported-note[hidden],.fold-canvas[hidden]{display:none!important}
+.cell-atlas{background:#244c42;border:3px solid #264b37;border-radius:20px;box-shadow:inset 0 0 0 4px #315d43;padding:7px;overflow:hidden}
+.atlas-map{position:relative;width:100%;aspect-ratio:360/230;isolation:isolate;overflow:hidden;background:#21483b;border-radius:12px}
+#atlasCanvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.atlas-label{position:absolute;color:#dcedc1;font-size:clamp(.6rem,1.1vw,.89rem);font-weight:bold;text-shadow:1px 2px #264534;pointer-events:none;white-space:nowrap;z-index:2}
+.vacuole-label{left:60%;top:41%;color:#e0f6f1;text-shadow:1px 2px #346e83;font-size:clamp(.73rem,1.7vw,1.2rem)}
+.chloroplast-label{left:6.5%;bottom:8%}.mito-label{right:7%;bottom:12%}.golgi-label{left:29%;bottom:9%}.er-label{left:12%;top:17%;font-size:clamp(.58rem,.9vw,.77rem)}
+.atlas-chloro{position:absolute;width:15%;height:auto;aspect-ratio:1;z-index:1;filter:drop-shadow(3px 4px 0 #123a2b60);animation:organelle-drift 7s ease-in-out infinite}
+.chloro-a{left:6%;top:65%;animation-delay:-1s}.chloro-b{left:40%;top:3%;animation-delay:-3s;transform:rotate(-12deg)}.chloro-c{right:6%;top:8%;animation-delay:-4s;transform:rotate(22deg)}.chloro-d{left:42%;bottom:5%;animation-delay:-2s;transform:rotate(-16deg)}
+.map-node{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent;border:2px solid transparent;box-shadow:none;padding:0;cursor:zoom-in;z-index:4;transform:translate(-50%,-50%);border-radius:24%;transition:filter .2s,background .2s,border-color .2s}
+.map-node:hover,.map-node:focus-visible{background:#d6ec8e18;border:2px dashed #e2f1a4;filter:drop-shadow(0 0 5px #dff3a280);box-shadow:none}
+.map-node:active{transform:translate(-50%,-50%) scale(.98)}
+.map-node .sprite{width:100%;height:auto;aspect-ratio:1;flex:none;filter:drop-shadow(3px 5px 0 #193b30aa)}
+.map-nucleus{left:26%;top:43%;width:29%;height:50%}
+.map-rib{left:76%;top:78%;width:20%;height:35%}
+.map-rib .sprite{width:77%}
+.map-name{display:inline-block;font-size:clamp(.73rem,1.25vw,1rem);font-weight:bold;padding:2px 8px;color:#eaf4ca;background:#193e35e8;border:1px solid #8ccf8c;box-shadow:2px 2px #122c25;margin-top:-3%}
+.map-node small{color:#def0b9;background:#24453bd9;font-size:clamp(.58rem,.83vw,.72rem);white-space:nowrap;padding:1px 4px}
+.ambient-rib{position:absolute;width:6%;height:auto;aspect-ratio:1;opacity:.76;animation:organelle-drift 6s ease-in-out infinite}
+.ambient-rib-a{left:12%;top:47%;animation-delay:-4s}.ambient-rib-b{right:10%;top:53%;animation-delay:-1s}.ambient-rib-c{left:58%;bottom:10%;animation-delay:-3s}
+.atlas-particle{position:absolute;width:4px;height:4px;border:1px solid #d6ef9a;background:#cce78a;opacity:.7;animation:particle-drift 6s ease-in-out infinite}
+.particle-a{left:39%;top:65%}.particle-b{right:10%;top:41%;animation-delay:-2s}.particle-c{left:24%;top:77%;animation-delay:-4s}
+@keyframes organelle-drift{0%,100%{translate:0 0}50%{translate:3px -4px}}
+@keyframes particle-drift{0%,100%{translate:0 0;opacity:.4}50%{translate:9px 5px;opacity:.9}}
+.atlas-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 6px 3px;color:#cee4c1;font-size:.74rem}
+.atlas-footer strong{color:#f1d591}
+#cellScene.cinematic{animation:camera-in .38s cubic-bezier(.15,.7,.25,1) both;transform-origin:25% 35%}
+#cellScene.cinematic[data-view=cyto]{transform-origin:75% 55%}
+.cell-atlas.cinematic{animation:camera-out .35s ease-out both}
+@keyframes camera-in{from{opacity:.35;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes camera-out{from{opacity:.4;transform:scale(1.055)}to{opacity:1;transform:scale(1)}}
+#cellScene[data-view=nucleus] .nucleus{border-color:#c3df86}
+#cellScene[data-view=cyto] .cyto-heading h2{color:#e9fac4;text-shadow:0 0 7px #cce48b88}
+#cellScene[data-view=cyto] .rib-stage{border-color:#b4d079}
+.nucleus{padding-right:clamp(23px,3vw,40px);overflow:visible}
+.nucleus::after{display:none}
+.pore-portal{position:absolute;right:-18px;top:76%;transform:translateY(-50%);width:45px;padding:2px 1px;z-index:11;background:#21463f;border:2px solid #bbd77b;box-shadow:2px 2px #18342c;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:manipulation}
+.pore-portal:hover{background:#406c4f}.pore-portal:active{transform:translateY(-50%)}
+.pore-ring{width:31px;height:31px;display:grid;place-items:center;clip-path:polygon(25% 0,75% 0,75% 9%,91% 9%,91% 25%,100% 25%,100% 75%,91% 75%,91% 91%,75% 91%,75% 100%,25% 100%,25% 91%,9% 91%,9% 75%,0 75%,0 25%,9% 25%,9% 9%,25% 9%);background:#d1df83;box-shadow:inset 0 0 0 4px #759a53}
+.pore-ring i{display:block;width:17px;height:17px;background:#163b3b;border:3px solid #6ab5a3;border-radius:25%;box-shadow:0 0 0 2px #294b39}
+.pore-name{font-size:.65rem;color:#f0e2aa;line-height:1.05;font-weight:bold}
+.pore-portal.ready{outline:2px solid #dcecb0;outline-offset:2px;animation:pore-pulse 1.6s ease-in-out infinite}
+.pore-portal.accepting,.pore-portal.exporting{outline:3px solid #cfeea2;box-shadow:0 0 12px #cfee9b}
+.pore-portal.rejecting{outline:3px solid #e6a08d}
+@keyframes pore-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.28)}}
+.rna-dock{min-width:0}.exported-note{font-size:.68rem;color:#bad7b0;padding:4px 5px;border:1px dashed #80a78c}
+#cytoRNA .rna-zone{border-color:#b1ca78;background:#214f3f}
+#transportNote{white-space:normal;text-align:center}
+.rib-stage{min-height:242px}
+.rib-stage .machine-art{top:45px;width:150px;height:150px}
+.rib-stage.processing .machine-art{opacity:0}
+.translation-canvas{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.rib-stage.processing .translation-canvas{display:block}
+.trna-zone{min-height:22px;line-height:1.2}
+.product-title{display:flex;gap:5px;align-items:center}
+#foldToggle{margin-left:auto;font-size:.65rem;padding:3px 5px;line-height:1.15;background:#325c40}
+.fold-canvas{display:block;width:min(180px,100%);height:auto;margin:2px auto 0;border:1px dashed #94b97e;image-rendering:pixelated;background:#254f3d}
+.molecule-home.exporting{opacity:.3}
+.rna-export-segment{z-index:101;filter:drop-shadow(2px 2px #14392e)}
+@media(max-width:850px) and (min-width:581px){.nucleus{padding-right:26px}.pore-portal{right:-13px;width:37px}.pore-ring{width:25px;height:25px}.pore-ring i{width:15px;height:15px}}
+@media(max-width:580px){.cell-title{flex-wrap:wrap;gap:4px}.cell-actions{gap:4px}.camera-controls button{font-size:.7rem;padding:4px 6px}.map-node small{display:none}.atlas-footer{font-size:.64rem}.atlas-label{font-size:.57rem}.vacuole-label{font-size:.75rem}.nucleus{padding-right:16px;padding-bottom:24px;margin-bottom:15px}.pore-portal{top:auto;bottom:-24px;right:13%;transform:none;width:45px}.pore-portal:active{transform:none}.rib-stage{min-height:232px}.atlas-map{min-height:190px}.map-name{font-size:.66rem;padding:1px 4px}}
+@media(prefers-reduced-motion:reduce){.atlas-chloro,.ambient-rib,.atlas-particle,.cinematic,.pore-portal.ready{animation:none!important}}
+@media(min-width:1100px){
+  #cellScene{transition:grid-template-columns .32s ease}
+  #cellScene[data-view=nucleus]{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+  #cellScene[data-view=cyto]{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}
+  #cellScene[data-view=cyto] .nucleus{padding-inline:19px 27px}
+}
+.rna-export-link{z-index:99;height:3px;background:#d6bd73;transform-origin:0 50%;margin-top:-1.5px;box-shadow:0 1px #305845}

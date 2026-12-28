@@ -18,3 +18,6 @@ El ADN es una única doble hebra antiparalela con pares de bases unidos. Las mol
 
 ## Transcripción y limpieza
 La animación representa una burbuja local: las hebras se separan al entrar en la ARN polimerasa, la hebra molde se lee de 3′ a 5′, el ARNm crece de 5′ a 3′ y las hebras de ADN se reúnen detrás de la enzima. El dibujo de la burbuja y la salida del ARN son esquemáticos, no a escala. «Limpiar ADN» cancela la síntesis, retira todas las cadenas y el triplete pendiente, pero conserva la misión actual. «Reiniciar» recupera el estado inicial del ejercicio.
+
+## Célula explorable y transporte nuclear
+La vista general ofrece un mapa original en pixel art con vacuola, núcleo, cloroplastos, mitocondrias, retículo y Golgi; los botones de núcleo y ribosomas acercan las zonas de trabajo, conservando ambas accesibles. Antes de traducir, el ARNm debe atravesar el poro nuclear: arrástralo al poro o pulsa el botón. El ADN permanece en el núcleo. El ARNm exportado tiene su propia zona en el citoplasma. Cambiar de vista recoge las cadenas en sus zonas correspondientes sin perder la secuencia ni el compartimento. La traducción muestra las dos subunidades, el apareamiento codón-anticodón y la salida del péptido. La vista plegada es una ilustración, no una predicción de estructura ni una simulación molecular.

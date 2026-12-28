@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BioFactory · Laboratorio molecular vegetal</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -38,7 +38,33 @@
     <div class="lab">
       <section class="cell" aria-label="Célula vegetal">
         <div class="cell-title"><h2>Célula vegetal</h2><div class="cell-actions"><button id="collect" hidden type="button">Recoger cadenas</button><span class="wall-label">Pared celular</span></div></div>
-        <div class="cell-interior" id="cellScene">
+        <nav class="camera-controls" aria-label="Vista de la célula">
+          <button type="button" id="viewOverview" aria-pressed="true">Célula completa</button>
+          <button type="button" id="viewNucleus" aria-pressed="false">Núcleo</button>
+          <button type="button" id="viewCyto" aria-pressed="false">Citoplasma</button>
+        </nav>
+        <div id="cellAtlas" class="cell-atlas">
+          <div class="atlas-map">
+            <canvas id="atlasCanvas" width="360" height="230" aria-hidden="true"></canvas>
+            <span class="atlas-label vacuole-label">Vacuola</span>
+            <span class="sprite chloroplast atlas-chloro chloro-a" aria-hidden="true"></span>
+            <span class="sprite chloroplast atlas-chloro chloro-b" aria-hidden="true"></span>
+            <span class="sprite chloroplast atlas-chloro chloro-c" aria-hidden="true"></span>
+            <span class="sprite chloroplast atlas-chloro chloro-d" aria-hidden="true"></span>
+            <button type="button" id="mapNucleus" class="map-node map-nucleus" aria-label="Acercarse al núcleo"><span class="sprite nucleus-art"></span><span class="map-name">Núcleo</span><small id="mapDNA"></small></button>
+            <button type="button" id="mapRib" class="map-node map-rib" aria-label="Acercarse a los ribosomas"><span class="sprite rib-art"></span><span class="map-name">Ribosomas</span><small id="mapProtein"></small></button>
+            <span class="atlas-label chloroplast-label">Cloroplastos</span>
+            <span class="atlas-label mito-label">Mitocondrias</span>
+            <span class="atlas-label golgi-label">Golgi</span>
+            <span class="atlas-label er-label">Retículo</span>
+            <span class="sprite rib-art ambient-rib ambient-rib-a" aria-hidden="true"></span>
+            <span class="sprite rib-art ambient-rib ambient-rib-b" aria-hidden="true"></span>
+            <span class="sprite rib-art ambient-rib ambient-rib-c" aria-hidden="true"></span>
+            <span class="atlas-particle particle-a" aria-hidden="true"></span><span class="atlas-particle particle-b" aria-hidden="true"></span><span class="atlas-particle particle-c" aria-hidden="true"></span>
+          </div>
+          <div class="atlas-footer"><span>Pulsa el núcleo o los ribosomas para acercarte.</span><strong id="mapRNA"></strong></div>
+        </div>
+        <div class="cell-interior" id="cellScene" hidden data-view="nucleus">
           <div class="nucleus">
             <div class="organelle-heading"><span class="sprite nucleus-art" aria-hidden="true"></span><div><h2>Núcleo</h2><small>Envoltura nuclear</small></div></div>
             <div class="builder">
@@ -58,27 +84,32 @@
               <canvas id="transcriptionCanvas" class="transcription-canvas" aria-hidden="true"></canvas>
               <button type="button" class="machine stage-machine" id="pol" aria-label="ARN polimerasa · transcribir ADN"><span class="sprite pol-art machine-art" aria-hidden="true"></span><span class="machine-caption">Transcribir ADN</span></button>
             </div>
-            <div class="rna-zone">
-              <div class="strand-label"><span>ARNm</span><span>5′ → 3′</span></div>
-              <div id="rna" class="seq rna-track molecule-home" data-molecule="rna" aria-label="ARN mensajero; arrastra la cadena"></div>
+            <div id="nuclearRNA" class="rna-dock">
+              <div class="rna-zone" id="rnaZone">
+                <div class="strand-label"><span id="rnaLabel">ARNm · núcleo</span><span>5′ → 3′</span></div>
+                <div id="rna" class="seq rna-track molecule-home" data-molecule="rna" aria-label="ARN mensajero; arrastra la cadena"></div>
+              </div>
             </div>
+            <div id="exportedNote" class="exported-note" hidden>ARNm exportado al citoplasma</div>
+            <button class="pore-portal" id="pore" type="button" aria-label="Poro nuclear · exportar ARNm"><span class="pore-ring" aria-hidden="true"><i></i></span><span class="pore-name">Poro</span></button>
           </div>
           <div class="cyto">
             <div class="cyto-heading"><h2>Citoplasma</h2><span class="sprite chloroplast ambient" aria-hidden="true"></span></div>
             <div class="amino-depot">
               <h3>Aminoácidos</h3><div id="aa" class="amino-bank" aria-label="Almacén de aminoácidos"></div>
             </div>
-            <div class="transport"><span>ARNm del núcleo</span><span class="transport-line" aria-hidden="true">·······▶</span><small>5′ → 3′</small></div>
+            <div id="cytoRNA" class="rna-dock" hidden></div>
+            <div id="transportNote" class="transport"><span>ARNm → poro nuclear → ribosoma</span></div>
             <div class="machine-stage rib-stage" id="ribStage">
               <div class="stage-head"><h3>Ribosoma</h3><span id="ribCounter" class="stage-counter" aria-hidden="true"></span></div>
-              <div class="feed-window" aria-hidden="true"><div class="feed" id="ribFeed"></div></div>
+              <canvas id="translationCanvas" class="translation-canvas" aria-hidden="true"></canvas>
               <button type="button" class="machine stage-machine" id="rib" aria-label="Ribosoma · traducir ARN mensajero"><span class="sprite rib-art machine-art" aria-hidden="true"></span><span class="machine-caption">Traducir ARNm</span></button>
-              <div class="read-head" aria-hidden="true"></div>
-              <div id="ribOut" class="machine-output" aria-hidden="true"></div>
+
             </div>
             <div id="trna" class="trna-zone" aria-label="ARN de transferencia"></div>
             <div class="product">
-              <div class="product-title"><span class="sprite protein-art" aria-hidden="true"></span><h3>Péptido</h3></div>
+              <div class="product-title"><span class="sprite protein-art" aria-hidden="true"></span><h3>Péptido</h3><button type="button" id="foldToggle" hidden aria-pressed="false" title="Vista esquemática; no predice la estructura">Vista plegada</button></div>
+              <canvas id="foldCanvas" width="180" height="70" class="fold-canvas" aria-label="Representación ilustrativa del péptido plegado, no predicción de estructura" hidden></canvas>
               <div id="protein" class="seq protein-track molecule-home" data-molecule="protein" aria-label="Péptido sintetizado; arrastra la cadena"></div>
             </div>
           </div>
@@ -102,6 +133,6 @@
     </aside>
   </div>
 </main>
-<script src="engine.js?v=5"></script><script src="transcription.js?v=5"></script><script src="sound.js?v=4"></script><script src="molecules.js?v=4"></script><script src="game.js?v=5"></script>
+<script src="engine.js?v=5"></script><script src="transcription.js?v=5"></script><script src="sound.js?v=4"></script><script src="molecules.js?v=6"></script><script src="cell-art.js?v=6"></script><script src="ribosome.js?v=6"></script><script src="game.js?v=6"></script>
 </body>
 </html>
