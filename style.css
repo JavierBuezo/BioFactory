@@ -407,3 +407,50 @@ html[lang=en] .molecule-home.detached::after{content:"In the cell"}
 @media(max-width:850px){.topbar nav{flex-wrap:wrap}.map-rib-stage{left:25%;right:5%;top:12%;height:76%}}
 @media(max-width:580px){.nuclear-view{padding:9px 10px 24px}.nuclear-view .nucleus{padding:9px 12px 25px;margin-bottom:9px}.map-rib-stage{left:3%;right:3%;top:10%;height:86%}.map-trna{font-size:.57rem}.map-rib-stage .stage-head h3{font-size:.66rem}.map-rib-stage .translation-canvas{height:calc(100% - 20px)}.atlas-map:has(.rib-stage.processing){min-height:280px}.map-name{font-size:.66rem}.language-switch{padding-left:4px}.flag{width:16px;height:11px}}
 @media(prefers-reduced-motion:reduce){.nuclear-view.cinematic,.cell-atlas.cinematic{animation:none}}
+
+/* V8 — friendlier typography, a membrane-embedded nuclear pore, and STOP feedback. */
+:root{--ui-font:ui-rounded,"Aptos","Segoe UI",system-ui,sans-serif;--sequence-font:ui-monospace,"Cascadia Mono",Consolas,monospace}
+body{font-family:var(--ui-font);font-weight:450;font-size:15px;line-height:1.45}
+.brand h1{font-weight:850;letter-spacing:.065em;line-height:1.05}
+.brand p{font-size:.82rem;letter-spacing:.015em}
+h2,h3{font-weight:720;letter-spacing:.005em}
+.eyebrow{font-size:.73rem;letter-spacing:.075em}
+.mission-copy h2{font-size:1.22rem}
+#instruction,.status{font-size:.88rem;line-height:1.4}
+.mission-target>span,.completion span{font-size:.79rem}
+.nav-mode,.sound-toggle,.language-switch button{font-weight:650}
+.mission-actions button,.camera-controls button,.builder-tools button{font-size:.81rem;font-weight:600}
+.cell-title h2{font-size:1.07rem}
+.organelle-heading h2{font-size:1.23rem}
+.builder h3,.strand-label{font-size:.79rem}
+.stage-head h3{font-size:.91rem}
+.stage-counter,.map-trna{font-size:.8rem}
+.map-name{font-weight:700;font-size:clamp(.78rem,1.3vw,1.06rem)}
+.map-node small{font-size:.76rem}
+.atlas-footer{font-size:.82rem}
+.reference small{font-size:.82rem}
+.genetic .table{font-size:.74rem;line-height:1.2}
+.genetic .table strong{font-family:var(--sequence-font);font-size:.8rem}
+.base,.draft .base,.mini-triplet .base,.duplex-unit .base,.float-segment .base{font-family:var(--sequence-font);font-weight:700}
+.piece.protein,.residue{font-weight:750}
+.design-tools label,.design-input button,#designResult{font-size:.82rem}
+#design{font-family:var(--sequence-font)}
+.pore-portal{right:-39px;top:76%;width:82px;height:auto;min-height:84px;gap:0;justify-content:center;padding:0;border:0;border-radius:20%;background:transparent;box-shadow:none;isolation:isolate}
+.pore-portal::before{content:"";z-index:-1;position:absolute;left:calc(50% - 11px);top:10px;width:22px;height:53px;background:#284e4f;border-radius:8px;box-shadow:0 0 0 2px #284e4f}
+.pore-art{width:82px;height:82px;display:block;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 #163d32aa);transition:filter .15s}
+.pore-name{font-size:.76rem;line-height:1.05;font-weight:700;color:#e5efc0;background:#21463fee;border:1px solid #7eac86;padding:2px 6px;margin-top:-3px}
+.pore-portal:hover,.pore-portal:active,.pore-portal:disabled{background:transparent;box-shadow:none;opacity:1}
+.pore-portal.ready{outline:none;animation:none}
+.pore-portal.ready .pore-art{filter:drop-shadow(0 0 5px #d4ef9c9c) drop-shadow(2px 3px 0 #163d32);animation:pore-pulse 1.8s ease-in-out infinite}
+.pore-portal.accepting,.pore-portal.exporting{outline:none;box-shadow:none}
+.pore-portal.accepting .pore-art,.pore-portal.exporting .pore-art{filter:drop-shadow(0 0 9px #dcf59d) brightness(1.12)}
+.pore-portal.rejecting{outline:2px dashed #e6a08d}
+.pore-portal:focus-visible{outline:3px solid #f3d37e;outline-offset:3px}
+.stop-banner{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;color:#ffd9ca;background:#683c38;border:2px solid #f29e8a;border-radius:5px;font-weight:800;font-size:clamp(.76rem,1.2vw,1rem);padding:3px 10px;white-space:nowrap;box-shadow:0 2px 0 #2b2c26}
+.stop-banner[hidden],.termination-report[hidden]{display:none!important}
+.map-rib-stage.terminating{border-color:#e4a494;box-shadow:0 0 0 3px #8e584755,0 6px 15px #132f29a0}
+.map-rib-stage.terminating .map-trna{color:#ffd2be;font-weight:650}
+.termination-report{flex-basis:100%;font-weight:650;color:#ffceb7;background:#543f34;border-left:3px solid #e6a08d;padding:5px 8px;line-height:1.3}
+@media(max-width:850px) and (min-width:581px){.pore-portal{right:-33px;width:70px}.pore-art{width:70px;height:70px}.pore-portal::before{top:12px;height:45px}}
+@media(max-width:580px){.pore-portal{top:auto;bottom:-37px;right:13%;width:64px;min-height:68px;transform:none}.pore-art{width:64px;height:64px;transform:rotate(90deg)}.pore-portal::before{top:23px;left:10px;width:44px;height:20px}.pore-portal:active{transform:none}.pore-name{font-size:.70rem}.nuclear-view{padding-bottom:38px}.mission-copy h2{font-size:1.10rem}.mission-actions button,.camera-controls button,.builder-tools button{font-size:.73rem}.map-node small{display:none}.map-trna{font-size:.68rem}.map-rib-stage .stage-head h3{font-size:.75rem}.stop-banner{padding:2px 6px;font-size:.73rem;left:55%}.atlas-footer{font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.pore-portal.ready .pore-art{animation:none}}

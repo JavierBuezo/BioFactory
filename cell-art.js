@@ -74,3 +74,54 @@ function drawFoldedPeptide(canvas,sequence,colorFor,names) {
   c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle='#d4c896';c.lineWidth=4;c.stroke();
   for(let i=0;i<pts.length;i++){const [x,y]=pts[i],r=Math.min(9,dx/2);c.fillStyle='#263f37';c.fillRect(x-r-1,y-r-1,r*2+2,r*2+2);c.fillStyle=colorFor(sequence[i]);c.fillRect(x-r,y-r,r*2,r*2);c.fillStyle='#183221';c.font='bold 8px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(sequence[i],x,y);}
 }
+
+/* Original 64px pore complex pixel art: oblique view of the two rings, a
+   central transport channel, cytoplasmic filaments and a nuclear basket. */
+function paintNuclearPore(canvas){
+  const c=canvas.getContext('2d');if(!c)return;
+  c.clearRect(0,0,64,64);c.imageSmoothingEnabled=false;
+  function px(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h);}
+  function path(points,color,width=2){
+    c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+    c.strokeStyle=color;c.lineWidth=width;c.lineJoin='miter';c.stroke();
+  }
+  // The nuclear basket converges on a distal ring, toward the nucleoplasm.
+  for(const [a,b] of [[10,21],[14,25],[50,41],[54,45]]){
+    path([[27,a],[17,a],[9,b],[5,30]],'#173d3a',4);
+    path([[27,a],[17,a],[9,b],[5,30]],'#6dbaa0',2);
+  }
+  px(3,25,5,14,'#163c37');px(4,27,3,10,'#b3d58c');
+  // Axial filaments protrude on the cytoplasmic side.
+  for(const [y,end] of [[13,8],[21,17],[43,47],[51,56]]){
+    path([[46,y],[54,y],[60,end]],'#153b35',4);
+    path([[46,y],[54,y],[60,end]],'#83c6a0',2);
+    px(59,end-1,3,3,'#c6e7a4');
+  }
+  function ring(cx,cy,rx,ry,front){
+    for(let y=2;y<62;y++)for(let x=2;x<62;x++){
+      const ax=(x+.5-cx)/rx,ay=(y+.5-cy)/ry;
+      const t=Math.atan2(ay,ax),r=Math.hypot(ax,ay);
+      const outer=1+.10*Math.cos(8*t), inner=.48+.025*Math.cos(8*t);
+      if(r>outer)continue;
+      if(r<inner){px(x,y,1,1,'#153634');continue;}
+      let color;
+      if(r>outer-.10||r<inner+.073)color='#224c42';
+      else if(front){
+        const ridge=Math.cos(8*t);
+        if(ridge<-.45)color='#428772';
+        else if(ay<-.25||ax<-.35)color=ridge>.4?'#d4e69a':'#abd17c';
+        else color=ridge>.3?'#8fbd71':'#64a787';
+        if(r<inner+.15)color='#5da995';
+      }else color=ay<0?'#6da68b':'#3e786d';
+      px(x,y,1,1,color);
+    }
+  }
+  // Back ring, scaffold and front ring; the dark lumen is deliberately open.
+  ring(26,32,14,24,false);
+  for(const y of [10,23,41,54]){
+    px(25,y-3,15,7,'#224e46');px(27,y-2,14,4,'#75a97e');px(27,y-2,13,1,'#a4d19a');
+  }
+  ring(39,32,15,24,true);
+  // A subtle inner-wall glint clarifies the empty transport channel.
+  px(34,24,2,4,'#75bca1');px(33,28,2,8,'#75bca1');px(34,36,2,4,'#75bca1');
+}

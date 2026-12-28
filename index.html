@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BioFactory · Laboratorio molecular vegetal</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="topbar">
@@ -60,10 +60,11 @@
             <div class="machine-stage rib-stage map-rib-stage" id="ribStage" hidden aria-label="Ribosoma en funcionamiento" data-i18n-aria-label="Ribosoma en funcionamiento">
               <div class="stage-head"><h3 data-i18n="Ribosoma">Ribosoma</h3><span id="ribCounter" class="stage-counter" aria-hidden="true"></span></div>
               <canvas id="translationCanvas" class="translation-canvas" aria-hidden="true"></canvas>
+              <div id="stopBanner" class="stop-banner" hidden aria-live="polite"></div>
               <div id="trna" class="map-trna" aria-label="ARN de transferencia" data-i18n-aria-label="ARN de transferencia"></div>
             </div>
           </div>
-          <div class="atlas-footer"><span id="atlasHint" data-i18n="Pulsa el núcleo para empezar.">Pulsa el núcleo para empezar.</span><strong id="mapRNA"></strong></div>
+          <div class="atlas-footer"><span id="atlasHint" data-i18n="Pulsa el núcleo para empezar.">Pulsa el núcleo para empezar.</span><strong id="mapRNA"></strong><span id="terminationReport" class="termination-report" hidden></span></div>
           <div class="product map-product" id="productPanel" hidden>
             <div class="product-title"><span class="sprite protein-art" aria-hidden="true"></span><h3 data-i18n="Péptido">Péptido</h3><button type="button" id="foldToggle" hidden aria-pressed="false" title="Vista esquemática; no predice la estructura" data-i18n-title="Vista esquemática; no predice la estructura" data-i18n="Pliegue ilustrativo">Pliegue ilustrativo</button></div>
             <canvas id="foldCanvas" width="180" height="70" class="fold-canvas" aria-label="Representación ilustrativa del péptido plegado, no predicción de estructura" data-i18n-aria-label="Representación ilustrativa del péptido plegado, no predicción de estructura" hidden></canvas>
@@ -97,7 +98,7 @@
               </div>
             </div>
             <div id="exportedNote" class="exported-note" data-i18n="ARNm exportado al citoplasma" hidden>ARNm exportado al citoplasma</div>
-            <button class="pore-portal" id="pore" type="button" aria-label="Poro nuclear · exportar ARNm" data-i18n-aria-label="Poro nuclear · exportar ARNm"><span class="pore-ring" aria-hidden="true"><i></i></span><span class="pore-name" data-i18n="Poro">Poro</span></button>
+            <button class="pore-portal" id="pore" type="button" aria-label="Poro nuclear · exportar ARNm" data-i18n-aria-label="Poro nuclear · exportar ARNm"><canvas id="poreCanvas" class="pore-art" width="64" height="64" aria-hidden="true"></canvas><span class="pore-name" data-i18n="Poro">Poro</span></button>
           </div>
         </div>
           <div id="moleculeLayer" class="molecule-layer" aria-label="Moléculas desplazables" data-i18n-aria-label="Moléculas desplazables"></div>
@@ -120,6 +121,6 @@
     </aside>
   </div>
 </main>
-<script src="i18n.js?v=7"></script><script src="engine.js?v=5"></script><script src="transcription.js?v=7"></script><script src="sound.js?v=7"></script><script src="molecules.js?v=7"></script><script src="cell-art.js?v=7"></script><script src="ribosome.js?v=7"></script><script src="game.js?v=7"></script>
+<script src="i18n.js?v=8"></script><script src="engine.js?v=5"></script><script src="transcription.js?v=8"></script><script src="sound.js?v=8"></script><script src="molecules.js?v=8"></script><script src="cell-art.js?v=8"></script><script src="ribosome.js?v=8"></script><script src="game.js?v=8"></script>
 </body>
 </html>

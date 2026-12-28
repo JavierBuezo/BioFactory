@@ -7,7 +7,7 @@ const beadColors = ['#c5df7a','#f0b185','#7ed1ba','#e3c36d','#dba3bb','#a5c9e5']
 const pretty = s => [...s].map(a => names[a]).join('–');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nucleotideButtons = [];
-let molecules = null, view='overview', rnaRegion='nucleus', folded=false;
+let molecules = null, view='overview', rnaRegion='nucleus', folded=false, stopCodon='';
 const soundFx = createLabSound($('sound'));
 function refreshAtlas(){
   $('mapDNA').textContent=dna?dna.length+' nt':L('Construir ADN');
@@ -15,6 +15,9 @@ function refreshAtlas(){
   $('mapRNA').textContent=rna?L('ARNm · '+rna.length+' nt · '+(rnaRegion==='cyto'?'citoplasma':'núcleo')):'';
   $('atlasHint').textContent=L(rnaRegion==='cyto'&&rna?'Arrastra el ARNm al ribosoma.':dna?'Vuelve al núcleo para editar el ADN.':'Pulsa el núcleo para empezar.');
   $('productPanel').hidden=!protein||busy;
+  $('terminationReport').hidden=!stopCodon||busy;
+  if(stopCodon)$('terminationReport').textContent='STOP · '+stopCodon+' — '+L(protein?'Péptido liberado. No se traducen los codones posteriores.':'No se incorpora ningún aminoácido.');
+
 }
 function showMapChains(atRib=false){
   if(view!=='overview'||busy)return;
@@ -51,6 +54,7 @@ function refreshFold(){
   $('foldCanvas').hidden=!show;
   if(show)drawFoldedPeptide($('foldCanvas'),protein,colorFor,names);
 }
+function LStop(c){return c+' es un codón STOP. Se detiene la traducción.';}
 let lastStatus='';
 const status = (s, tone = '') => { lastStatus=s; $('status').textContent = L(s); $('status').dataset.tone = tone; if(tone==='warn')soundFx.play('error'); };
 const make = (tag, cls, content = '') => { const el = document.createElement(tag); el.className = cls; if(content) el.textContent = content; return el; };
@@ -163,7 +167,7 @@ function renderProtein(fresh = false) {
   refreshFold();refreshAtlas();
 }
 function clearProducts() {
-  molecules?.clear(); rna = protein = ''; folded=false;placeRNA('nucleus');renderRNA(); renderProtein(); setDone(false);
+  molecules?.clear(); rna = protein = ''; folded=false;stopCodon='';placeRNA('nucleus');renderRNA(); renderProtein(); setDone(false);
 }
 function clearDNA() {
   if(!dna && !draft && !rna && !protein)return;
@@ -229,6 +233,7 @@ function clearAnimation() {
   for(const id of ['polCounter','ribCounter','trna']) $(id).replaceChildren();
   $('pore').classList.remove('exporting');$('rna').classList.remove('exporting');
   $('ribStage').hidden=true;$('cellAtlas').classList.remove('translating');
+  $('ribStage').classList.remove('terminating');$('stopBanner').hidden=true;$('stopBanner').textContent='';
   document.querySelectorAll('.flight').forEach(el => el.remove());
   document.querySelectorAll('.reading,.opening').forEach(el=>el.classList.remove('reading','opening'));
 }
@@ -238,7 +243,7 @@ function setBusy(value) {
 }
 function load() {
   epoch++; molecules?.clear(); selected = -1; draft = ''; setDone(false); setBusy(false); clearAnimation();
-  dna = free ? '' : missions[level].start; rna = protein = '';folded=false;placeRNA('nucleus');
+  dna = free ? '' : missions[level].start; rna = protein = '';folded=false;stopCodon='';placeRNA('nucleus');
   $('levels').setAttribute('aria-pressed', String(!free)); $('free').setAttribute('aria-pressed', String(free));
   missionPrompt(); renderDNA(); renderRNA(); renderProtein();setView('overview',false);
   status(view==='overview'?'Pulsa el núcleo para empezar.':free ? 'Laboratorio preparado.' : 'Construye o revisa el ADN para empezar.');
@@ -302,7 +307,7 @@ async function transcription() {
   if(busy||view!=='nucleus') return;
   if(draft) {status('Completa las tres bases del triplete antes de transcribir.','warn');return;}
   if(!dna) {status('La ARN polimerasa necesita una cadena de ADN.','warn');return;}
-  molecules?.clear();setDone(false);setBusy(true);rna=protein='';folded=false;placeRNA('nucleus');renderRNA();renderProtein();clearAnimation();
+  molecules?.clear();setDone(false);setBusy(true);rna=protein='';folded=false;stopCodon='';placeRNA('nucleus');renderRNA();renderProtein();clearAnimation();
   const e=epoch, coding=dna, template=complement(coding), seq=transcribeTemplate(template), count=coding.length/3;
   const canvas=$('transcriptionCanvas');
   const paint=(position,released=0)=>drawTranscription(canvas,coding,template,rna,position,released);
@@ -337,9 +342,11 @@ async function exportRNA(viaDrop=false){
   const links=parts.slice(1).map(()=>flight('rna-export-link',make('span','')));
   status('El ARNm atraviesa el poro nuclear hacia el citoplasma.');
   if(!await animate(850+Math.min(1100,parts.length*95),e,p=>{
-    const a=viaDrop?center($('pore')):center({getBoundingClientRect:()=>origin});
-    const b=center($('pore')),d={x:b.x+37,y:b.y};
-    if(viaDrop){a.x-=35;a.y-=10;}
+    const b=center($('poreCanvas')),n=center(document.querySelector('.nucleus'));
+    const vertical=Math.abs(b.y-n.y)>Math.abs(b.x-n.x)&&window.matchMedia('(max-width:580px)').matches;
+    const dx=vertical?0:45,dy=vertical?45:0;
+    const a=viaDrop?{x:b.x-dx,y:b.y-dy}:center({getBoundingClientRect:()=>origin});
+    const d={x:b.x+dx,y:b.y+dy};
     const positions=[];
     for(let i=0;i<items.length;i++){
       const offset=parts.length===1?0:i/(parts.length-1)*.36;
@@ -368,7 +375,7 @@ async function translation(viaDrag=false) {
   if(rnaRegion!=='cyto'){status('El ARNm está en el núcleo. Llévalo primero al poro nuclear.','warn');return;}
   if(!free && missions[level].type==='protein') setDone(false);
   const origin=molecules?.getAnchorRect('rna')||$('mapRib').getBoundingClientRect();
-  molecules?.dock('rna');molecules?.dock('protein');setBusy(true);protein='';folded=false;renderProtein();clearAnimation();const e=epoch;
+  molecules?.dock('rna');molecules?.dock('protein');setBusy(true);protein='';folded=false;stopCodon='';renderProtein();clearAnimation();const e=epoch;
   $('ribStage').hidden=false;$('ribStage').classList.add('processing');$('cellAtlas').classList.add('translating');$('mapRib').classList.add('working');
   const canvas=$('translationCanvas');
   const paint=(i,p,a,anti,release=false)=>drawTranslation(canvas,rna,protein,i,p,a,anti,colorFor,names,release);
@@ -389,11 +396,21 @@ async function translation(viaDrag=false) {
     const c=rna.slice(i*3,i*3+3),a=code[c];
     $('ribCounter').textContent=(i+1)+' / '+count;
     $('rna').children[i]?.classList.add('reading');
-    if(a==='*'||!a) {
-      $('trna').textContent=L('Codón de parada');
-      if(!await animate(650,e,p=>paint(i,p,'*','')))return;
+    if(a==='*') {
+      stopCodon=c;
+      $('ribStage').classList.add('terminating');
+      $('stopBanner').textContent='STOP · '+c;$('stopBanner').hidden=false;
+      $('trna').textContent=L('Factor de liberación');
+      status(LStop(c),'');
+      soundFx.play('stop');
+      // Stop codons recruit a protein release factor, not a transfer RNA.
+      if(!await animate(1350,e,p=>paint(i,p,'*','')))return;
+      $('trna').textContent=L(protein?'Liberación del péptido':'Sin incorporación de aminoácidos');
+      if(!await animate(1100,e,p=>paint(i,p,'*','',true)))return;
+      if(!await animate(550,e,()=>paint(i,1,'*','',true)))return;
       break;
     }
+    if(!a)break;
     const mapRect=document.querySelector('.atlas-map').getBoundingClientRect();
     const [sx,sy]=[[.57,.09],[.93,.26],[.43,.78],[.88,.85]][i%4];
     const source={getBoundingClientRect:()=>({left:mapRect.left+mapRect.width*sx,top:mapRect.top+mapRect.height*sy,width:1,height:1})};
@@ -413,8 +430,9 @@ async function translation(viaDrag=false) {
     }))return;
     carrier.remove();$('rna').children[i]?.classList.remove('reading');
   }
-  if(!await animate(450,e,p=>paint(lastIndex,p,null,null,true)))return;
+  if(!stopCodon&&!await animate(450,e,p=>paint(lastIndex,p,null,null,true)))return;
   clearAnimation();folded=protein.length>=3;setBusy(false);renderProtein();result('protein');
+  if(stopCodon&&(free||missions[level].type!=='protein'))status(LStop(stopCodon),'good');
   if(finished && missions[level].type==='rna') setDone(true);
   showMapChains(true);
 }
@@ -488,5 +506,5 @@ function changeLanguage(next){
 }
 $('langES').onclick=()=>changeLanguage('es');$('langEN').onclick=()=>changeLanguage('en');
 applyLocale();
-paintCellAtlas($('atlasCanvas'));
+paintCellAtlas($('atlasCanvas'));paintNuclearPore($('poreCanvas'));
 setView('overview',false);load();

@@ -37,6 +37,7 @@ function createLabSound(button) {
       else if(kind==='lift') tone(350,550,.10,.045);
       else if(kind==='drop') tone(500,250,.12,.045,0,'triangle');
       else if(kind==='process') tone(410,290,.10,.045,0,'triangle');
+      else if(kind==='stop') {tone(430,300,.13,.05,0,'triangle');tone(275,190,.18,.04,.13,'sine');}
       else if(kind==='success') {tone(610,570,.17,.052,0,'sine');tone(810,760,.17,.045,.12,'sine');}
       else if(kind==='error') tone(220,155,.13,.03,0,'triangle');
     }catch{}

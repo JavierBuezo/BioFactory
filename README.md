@@ -27,3 +27,8 @@ La vista general ofrece un mapa original en pixel art con vacuola, núcleo, clor
 - La traducción ocurre directamente en el mapa citoplasmático. Los ARNt cargados se acercan desde posiciones del citoplasma.
 - Las misiones de ARNm requieren además la exportación; las de péptido, la traducción. Los orgánulos no interactivos quedan atenuados.
 - Interfaz completa en español e inglés (preferencia local). Las banderas permiten cambiar sin perder la partida; durante una animación el cambio queda bloqueado.
+
+### v8 — Poro nuclear, terminación y tipografía
+- Complejo del poro de ocho lóbulos, con canal, anillos y filamentos representados mediante arte pixelado original; transporte a través del icono.
+- Los tres codones STOP detienen explícitamente la lectura. Se resalta el triplete, entra un factor de liberación (no un ARNt) y se visualiza la liberación y separación de subunidades. No se traducen codones posteriores. El resultado muestra el STOP encontrado, incluso si es el primer triplete.
+- Tipografía de interfaz sans-serif del sistema, con monoespaciada reservada para bases y codones.

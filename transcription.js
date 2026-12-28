@@ -61,7 +61,7 @@ function drawTranscription(canvas,coding,template,rna,position,released=0) {
     ctx.restore();
   }
   function label(t,x,y,color,align='left'){
-    ctx.font='bold 10px ui-monospace, monospace';ctx.textAlign=align;ctx.textBaseline='middle';
+    ctx.font='600 11px system-ui, sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';
     ctx.fillStyle='#183c3b';const size=ctx.measureText(t).width;
     ctx.fillRect(x-(align==='right'?size:0)-2,y-6,size+4,12);
     ctx.fillStyle=color;ctx.fillText(typeof L==='function'?L(t):t,x,y);
