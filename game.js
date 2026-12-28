@@ -104,6 +104,11 @@ function controls() {
   $('pause').textContent = L(paused ? 'Continuar' : 'Pausar');
   $('pause').setAttribute('aria-pressed', String(paused));
   $('skip').disabled = free || busy || finished;
+  // At level one the two actions are identical, so avoid a redundant control.
+  $('repeat').hidden=!free&&level===0;
+  $('repeat').textContent=L(free?'Limpiar laboratorio':'Repetir ejercicio');
+  $('repeat').disabled=false;
+  $('reset').disabled=false;
   $('next').disabled = !finished || busy;
   $('pol').disabled = busy; $('mapRib').disabled = busy; $('pore').disabled=busy;
   $('pore').classList.toggle('ready',!!rna&&rnaRegion==='nucleus'&&!busy);
@@ -235,18 +240,40 @@ function clearAnimation() {
   $('ribStage').hidden=true;$('cellAtlas').classList.remove('translating');
   $('ribStage').classList.remove('terminating','assembling');$('stopBanner').hidden=true;$('stopBanner').textContent='';
   document.querySelectorAll('.flight').forEach(el => el.remove());
-  document.querySelectorAll('.reading,.opening').forEach(el=>el.classList.remove('reading','opening'));
+  document.querySelectorAll('.reading,.opening,.hot').forEach(el=>el.classList.remove('reading','opening','hot'));
 }
 function setBusy(value) {
   busy = value; paused = false; document.body.classList.remove('paused');
   controls();
 }
 function load() {
-  epoch++; molecules?.clear(); selected = -1; draft = ''; setDone(false); setBusy(false); clearAnimation();
-  dna = free ? '' : missions[level].start; rna = protein = '';folded=false;stopCodon='';placeRNA('nucleus');
-  $('levels').setAttribute('aria-pressed', String(!free)); $('free').setAttribute('aria-pressed', String(free));
-  missionPrompt(); renderDNA(); renderRNA(); renderProtein();setView('overview',false);
-  status(view==='overview'?'Pulsa el núcleo para empezar.':free ? 'Laboratorio preparado.' : 'Construye o revisa el ADN para empezar.');
+  // Cancel the epoch first, then clear the visuals and state before any
+  // synchronous control refresh. No older animation may update a new game.
+  epoch++; molecules?.clear();clearAnimation();
+  selected=-1;draft='';dna=free?'':missions[level].start;
+  rna=protein='';folded=false;stopCodon='';rnaRegion='nucleus';
+  setDone(false);setBusy(false);placeRNA('nucleus');
+  $('levels').setAttribute('aria-pressed',String(!free));$('free').setAttribute('aria-pressed',String(free));
+  missionPrompt();renderDNA();renderRNA();renderProtein();setView('overview',false);
+  status('Pulsa el núcleo para empezar.');
+}
+function clearDesign(){
+  $('design').value='';$('designResult').replaceChildren();
+}
+function restartGame(){
+  // Restart means the entire mission campaign, even from the final free lab.
+  level=0;free=false;
+  try {localStorage.setItem('biofactory-level','0');}catch{}
+  clearDesign();load();
+  status('Juego reiniciado. Pulsa el núcleo para empezar.','good');
+  soundFx.play('drop');
+}
+function retryExercise(){
+  // Preserve the saved campaign position; restore the current exercise or
+  // clear the free lab, including any running animation.
+  clearDesign();load();
+  status(free?'Laboratorio limpio. Pulsa el núcleo para empezar.':'Ejercicio reiniciado. Pulsa el núcleo para empezar.','good');
+  soundFx.play('drop');
 }
 function next(skipped = false) {
   if(free || busy || (!skipped && !finished)) return;
@@ -514,7 +541,7 @@ $('undo').onclick=()=>{if(!busy&&draft){draft=draft.slice(0,-1);soundFx.play('dr
 $('delete').onclick=removeSelected;
 $('clearDNA').onclick=clearDNA;
 $('levels').onclick=()=>{free=false;load();};$('free').onclick=()=>{free=true;load();};
-$('skip').onclick=()=>next(true);$('next').onclick=()=>next();$('reset').onclick=load;
+$('skip').onclick=()=>next(true);$('next').onclick=()=>next();$('reset').onclick=restartGame;$('repeat').onclick=retryExercise;
 $('pause').onclick=()=>{if(busy){paused=!paused;document.body.classList.toggle('paused',paused);controls();}};
 $('designRun').onclick=()=>{
   const p=$('design').value.toUpperCase().replace(/\s/g,''),out=$('designResult');out.replaceChildren();

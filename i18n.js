@@ -2,6 +2,8 @@
 let language='es';
 try { if(localStorage.getItem('biofactory-language')==='en')language='en'; }catch{}
 const english={
+'Reiniciar juego':'Restart game','Repetir ejercicio':'Retry exercise','Limpiar laboratorio':'Clear laboratory','Juego reiniciado. Pulsa el núcleo para empezar.':'Game restarted. Click the nucleus to begin.','Ejercicio reiniciado. Pulsa el núcleo para empezar.':'Exercise restarted. Click the nucleus to begin.','Laboratorio limpio. Pulsa el núcleo para empezar.':'Laboratory cleared. Click the nucleus to begin.',
+
 'Fin del fragmento':'End of coding fragment',
 'Ensamblaje del ribosoma':'Ribosome assembly','Subunidad pequeña + ARNm':'Small subunit + mRNA','Unión de la subunidad grande':'Large subunit joins','ARNt iniciador · Met':'Initiator tRNA · Met','Carga por aminoacil-ARNt sintetasa':'Charging by aminoacyl-tRNA synthetase','Carga del ARNt':'tRNA charging','El fragmento ha terminado. Se libera el péptido.':'End of the fragment. Peptide released.','Unión al ADN':'DNA binding','Elongación':'Elongation','Liberación del ARNm':'mRNA release','Ribonucleótido':'Ribonucleotide',
 
