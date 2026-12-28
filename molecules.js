@@ -86,6 +86,14 @@ function createMoleculePhysics({scene,layer,homes,pol,rib,pore,nucleus,map,mapNu
   function paint(m){
     for(let i=0;i<m.points.length;i++){
       const p=m.points[i],n=m.nodes[i];n.style.left=p.x+'px';n.style.top=p.y+'px';
+      // Physical orientation follows the local chain tangent; this keeps the
+      // 5′/3′ and N/C labels on the outward-facing molecular ends even after
+      // a chain reverses direction on the screen. Letters remain upright.
+      const prev=m.points[Math.max(0,i-1)],next=m.points[Math.min(m.points.length-1,i+1)];
+      const dx=next.x-prev.x,dy=next.y-prev.y;
+      const angle=Math.hypot(dx,dy)>.1?Math.atan2(dy,dx):0;
+      n.style.transform='translate(-50%,-50%) rotate('+angle+'rad)';
+      n.style.setProperty('--counter-rotation',(-angle)+'rad');
       if(i){const a=m.points[i-1],l=m.links[i-1],dx=p.x-a.x,dy=p.y-a.y;
         l.style.left=a.x+'px';l.style.top=a.y+'px';l.style.width=Math.hypot(dx,dy)+'px';l.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';}
     }

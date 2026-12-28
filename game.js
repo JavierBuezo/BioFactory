@@ -59,7 +59,7 @@ let lastStatus='';
 const status = (s, tone = '') => { lastStatus=s; $('status').textContent = L(s); $('status').dataset.tone = tone; if(tone==='warn')soundFx.play('error'); };
 const make = (tag, cls, content = '') => { const el = document.createElement(tag); el.className = cls; if(content) el.textContent = content; return el; };
 function baseTile(n) {
-  const tile = make('span', 'base', n); tile.dataset.base = n; return tile;
+  const tile = make('span', 'base'); tile.dataset.base = n; tile.append(make('span','base-letter',n)); return tile;
 }
 function tripletDisplay(s, cls = '') {
   const tile = make('span', 'mini-triplet ' + cls);

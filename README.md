@@ -39,3 +39,4 @@ La vista general ofrece un mapa original en pixel art con vacuola, núcleo, clor
 - La ARN polimerasa se une al ADN, abre la burbuja, recibe ribonucleótidos individualmente y se separa después de finalizar el fragmento.
 - Las etiquetas 5′/3′ (incluida la hebra complementaria antiparalela) y N/C permanecen unidas a los extremos físicos de las cadenas desplazables.
 - Movimiento ambiental muy discreto. Las animaciones mantienen el reloj de pausa y cancelación, y todas las indicaciones nuevas están en español e inglés.
+- v9.1: los segmentos rotan con la tangente local de la cadena, de modo que sus extremos mantienen la polaridad al doblarlos; los caracteres se mantienen legibles.

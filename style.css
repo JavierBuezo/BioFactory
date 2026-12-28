@@ -479,3 +479,7 @@ h2,h3{font-weight:720;letter-spacing:.005em}
 .map-rib-stage.assembling .map-trna{color:#e0efad;font-weight:650}
 @media(max-width:580px){.chain-end{font-size:9px;padding:1px 2px}.phase-caption{font-size:.67rem}.synthetase-art{width:56px;height:56px}.flying-adapter .sprite{width:49px;height:49px}}
 @media(prefers-reduced-motion:reduce){.atlas-chloro,.idle-trna{animation:none!important}}
+/* V9.1 — the direction of each triplet follows the local tangent of the
+   physical molecule; keep letters and terminal labels upright. */
+.float-segment .base-letter,.float-segment .chain-end,.floating-protein .float-segment .residue{transform:rotate(var(--counter-rotation,0rad))}
+.base-letter{display:block;line-height:1}
