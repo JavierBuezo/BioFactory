@@ -58,7 +58,7 @@ main{max-width:1540px;margin:auto;padding:16px 20px 24px}
 .piece.protein:hover,.piece.amino:hover{filter:brightness(1.13)}
 .inventory,.genetic,.design-tools{background:#21392c;border:2px solid #4d7549;padding:12px;box-shadow:3px 4px #0e2017}
 .inventory{margin-top:15px}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:5px}.panel-heading h2{color:#d8edb7}.panel-heading button{font-size:.7rem;padding:4px 7px}
-.bank{display:grid;gap:4px;margin:8px 0;align-items:center}.triplet-bank{grid-template-columns:repeat(auto-fit,minmax(49px,1fr))}.triplet-bank .piece{min-height:32px}.amino-bank{grid-template-columns:repeat(auto-fit,minmax(41px,1fr));gap:5px}.amino-heading{margin-top:11px}
+#bank,#aa{display:grid;gap:4px;margin:8px 0;align-items:center}.triplet-bank{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}.triplet-bank .piece{min-height:32px;display:inline-flex;flex-wrap:nowrap;margin:0}.amino-bank{grid-template-columns:repeat(auto-fit,minmax(41px,1fr));gap:5px}.amino-heading{margin-top:11px}
 .genetic h2,.design-tools h2{color:#d8edb7}.table{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:10px 0;font-size:.68rem;line-height:1.2}.table span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:31px;background:#162c23;border-left:2px solid #648a52;padding:3px 1px;white-space:nowrap}.table strong{font-size:.76rem;color:#f5d490;font-weight:bold}.table .stop{border-color:#e48c77;color:#f9ad93}.model-note{display:block;font-size:.69rem;color:#adc2ae}
 .design-tools h2{margin-bottom:3px}.design-tools label{display:block;font-size:.76rem;color:var(--cream);margin:11px 0 4px}.design-input{display:flex;align-items:stretch;gap:6px}.design-input input{width:100%;min-width:0;background:#162d23;color:var(--cream);border:2px solid #63855a;padding:6px}.design-input button{font-size:.75rem;padding:5px 6px}#designResult{overflow-wrap:anywhere;font-size:.75rem;margin-top:8px;max-height:200px;overflow:auto}#designResult p{margin:4px 0;color:#e9efc8}
 .reading{outline:2px solid #f4d66e!important;outline-offset:1px;background:#8b723c!important;transform:translateY(3px)}.opening{transform:translateY(-4px)}.hot{outline:2px dashed #f8d987;outline-offset:2px}
@@ -72,3 +72,16 @@ body.paused *{animation-play-state:paused!important}body.paused #pause{color:#21
 .protein-track{gap:9px}
 .protein-track .piece.protein{clip-path:none;border-radius:32%;min-width:40px}
 .protein-track .piece.protein:not(:last-child)::after{content:"";position:absolute;top:calc(50% - 3px);right:-11px;width:9px;height:7px;background:#d7c78c;border-top:2px solid #6f794c;border-bottom:2px solid #6f794c;pointer-events:none}
+
+@media(min-width:851px){
+ .topbar{padding-block:8px}.brand-sprite{width:53px;height:53px}
+ .mission{padding:9px 13px 8px;margin-bottom:12px}
+ .cell-interior{padding:9px;min-height:385px}
+ .nucleus{gap:4px;padding-top:7px;padding-bottom:18px;min-height:368px}
+ .organelle-heading{min-height:60px}.organelle-heading .sprite{width:66px;height:66px}
+ .pol-machine .sprite{width:78px;height:78px}
+ .cyto-heading{min-height:44px}.ambient{width:50px;height:50px}
+ .rib-machine{min-height:154px}.rib-machine .machine-art{width:155px;height:155px}
+ .trna-zone{min-height:46px}.product-title .sprite{width:36px;height:36px}
+ .genetic .table{gap:2px;margin:7px 0}.genetic .table span{min-height:27px;padding:2px 1px}
+}
