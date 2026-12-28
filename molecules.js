@@ -30,16 +30,16 @@ function solveMolecule(points,rest,bounds,anchor=null) {
   }
   for(const p of points)constrainPoint(p);
 }
-function createMoleculePhysics({scene,layer,homes,pol,rib,pore,nucleus,cyto,collect,getRNARegion,getSequence,buildSegment,canDrag,onDrop,onLift,onCollect}){
+function createMoleculePhysics({scene,layer,homes,pol,rib,pore,nucleus,map,mapNucleus,getView,collect,getRNARegion,getSequence,buildSegment,canDrag,onDrop,onLift,onCollect}){
   const molecules=new Map(), types=['dna','rna','protein'];
   const labels={dna:'ADN',rna:'ARNm',protein:'Péptido'};
   let pending=null,drag=null,raf=0,suppressUntil=0,lastTime=0;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function box(el){return el.getBoundingClientRect();}
-  function within(x,y,el){const r=box(el);return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;}
+  function within(x,y,el){if(!el)return false;const r=box(el);return r.width>0&&r.height>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;}
   function local(x,y){const r=box(layer);return {x:x-r.left,y:y-r.top};}
   function domCenter(el){const r=box(el);return local(r.left+r.width/2,r.top+r.height/2);}
-  function bounds(m){const r=box(layer);return {w:r.width,h:r.height,margin:m.kind==='dna'?32:25};}
+  function bounds(m){const r=box(getView()==='overview'?map:layer);return {w:r.width,h:r.height,margin:m.kind==='dna'?32:25};}
   function updateCollect(){collect.hidden=molecules.size===0;}
   function dock(kind){
     const m=molecules.get(kind);if(!m)return;
@@ -57,7 +57,7 @@ function createMoleculePhysics({scene,layer,homes,pol,rib,pore,nucleus,cyto,coll
   function makeObject(kind,sequence,positions=null){
     if(!sequence)return null;
     const root=document.createElement('div');root.className='floating-molecule floating-'+kind;root.dataset.molecule=kind;
-    root.setAttribute('role','group');root.setAttribute('aria-label',labels[kind]+' desplazable');
+    root.setAttribute('role','group');root.setAttribute('aria-label',L(labels[kind]+' desplazable'));
     const parts=kind==='protein'?[...sequence]:sequence.match(/.{1,3}/g)||[];
     const rest=kind==='dna'?57:kind==='rna'?54:42;
     const nodes=[],links=[],points=[];
@@ -65,7 +65,7 @@ function createMoleculePhysics({scene,layer,homes,pol,rib,pore,nucleus,cyto,coll
     for(let i=0;i<parts.length;i++){
       if(i){const line=document.createElement('span');line.className='molecule-link';root.append(line);links.push(line);}
       const segment=document.createElement('span');segment.className='float-segment';segment.dataset.part=String(i);
-      segment.setAttribute('aria-label',labels[kind]+' '+parts[i]);segment.append(buildSegment(kind,parts[i]));root.append(segment);nodes.push(segment);
+      segment.setAttribute('aria-label',L(labels[kind])+' '+parts[i]);segment.append(buildSegment(kind,parts[i]));root.append(segment);nodes.push(segment);
       const old=home.querySelector('[data-part="'+i+'"]');
       const p=positions?.[i] || (old?domCenter(old):{x:origin.x+i*rest,y:origin.y});
       points.push({x:p.x,y:p.y,px:p.x,py:p.y});
@@ -98,17 +98,16 @@ function createMoleculePhysics({scene,layer,homes,pol,rib,pore,nucleus,cyto,coll
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(tick);}
   function hit(x,y,kind){
-    if(pore&&within(x,y,pore))return 'pore';
-    if(within(x,y,pol))return kind==='rna'&&getRNARegion?.()==='cyto'?'rna-return-nucleus':'pol';
-    if(within(x,y,rib))return kind==='rna'&&getRNARegion?.()==='nucleus'?'rna-needs-pore':'rib';
-    if(within(x,y,homes[kind]))return 'home';
-    if(!within(x,y,scene))return 'outside';
-    if(kind==='dna'&&!within(x,y,nucleus))return 'outside-nucleus';
-    if(kind==='rna'){
-      const inNucleus=within(x,y,nucleus);
-      if(getRNARegion?.()==='nucleus'&&!inNucleus)return 'rna-needs-pore';
-      if(getRNARegion?.()==='cyto'&&inNucleus)return 'rna-return-nucleus';
+    if(getView()==='overview'){
+      if(within(x,y,rib))return 'rib';
+      if(within(x,y,mapNucleus))return kind==='rna'?'rna-return-nucleus':'outside';
+      if(within(x,y,homes[kind]))return 'home';
+      return within(x,y,map)?'cell':'outside';
     }
+    if(within(x,y,pore))return 'pore';
+    if(within(x,y,pol))return 'pol';
+    if(within(x,y,homes[kind]))return 'home';
+    if(!within(x,y,nucleus))return kind==='dna'?'outside-nucleus':'rna-needs-pore';
     return 'cell';
   }
   function highlight(target,kind){
@@ -170,16 +169,22 @@ function createMoleculePhysics({scene,layer,homes,pol,rib,pore,nucleus,cyto,coll
   function getAnchorRect(kind){
     const m=molecules.get(kind);return m?box(m.nodes[Math.floor(m.nodes.length/2)]):null;
   }
-  function spawnNear(kind,el){
+  function spawnAt(kind,el,{dx=0,dy=0}={}){
     const sequence=getSequence(kind);if(!sequence)return;
-    dock(kind);const r=box(el),lr=box(layer),count=kind==='protein'?sequence.length:Math.ceil(sequence.length/3);
-    const rest=kind==='rna'?54:42;const cols=Math.max(1,Math.min(6,Math.floor(r.width/rest)));
-    const width=Math.min(count,cols)*rest;
-    const firstX=r.left-lr.left+(r.width-width)/2+rest/2;
-    const bottom=r.bottom-lr.top+28;
-    const positions=Array.from({length:count},(_,i)=>({x:firstX+(i%cols)*rest,y:bottom+Math.floor(i/cols)*31}));
-    const m=makeObject(kind,sequence,positions);if(m){m.settle=reduced?0:12;schedule();}
+    dock(kind);const r=box(el),lr=box(layer),mr=box(map),count=kind==='protein'?sequence.length:Math.ceil(sequence.length/3);
+    const rest=kind==='rna'?54:42,cols=Math.max(1,Math.min(6,Math.floor((mr.width-72)/rest)));
+    const width=(Math.min(count,cols)-1)*rest;
+    const firstX=clampNumber(r.left-lr.left+r.width/2+dx-width/2,36,mr.width-36-width);
+    const rows=Math.ceil(count/cols),firstY=clampNumber(r.top-lr.top+r.height/2+dy,30,mr.height-30-(rows-1)*rest);
+    const positions=Array.from({length:count},(_,i)=>{const row=Math.floor(i/cols),col=i%cols;return {x:firstX+(row%2?cols-1-col:col)*rest,y:firstY+row*rest};});
+    makeObject(kind,sequence,positions);
   }
-  return {clear,dock,getAnchorRect,spawnNear,isFloating:kind=>molecules.has(kind)};
+  function relabel(){for(const m of molecules.values()){
+    m.root.setAttribute('aria-label',L(labels[m.kind]+' desplazable'));
+    const seq=getSequence(m.kind),parts=m.kind==='protein'?[...seq]:seq.match(/.{1,3}/g)||[];
+    m.nodes.forEach((n,i)=>n.setAttribute('aria-label',L(labels[m.kind])+' '+parts[i]));
+  }}
+  return {clear,dock,getAnchorRect,spawnAt,relabel,isFloating:kind=>molecules.has(kind)};
+
 }
 if(typeof module!=='undefined')module.exports={solveMolecule,clampNumber};

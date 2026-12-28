@@ -64,7 +64,7 @@ function drawTranscription(canvas,coding,template,rna,position,released=0) {
     ctx.font='bold 10px ui-monospace, monospace';ctx.textAlign=align;ctx.textBaseline='middle';
     ctx.fillStyle='#183c3b';const size=ctx.measureText(t).width;
     ctx.fillRect(x-(align==='right'?size:0)-2,y-6,size+4,12);
-    ctx.fillStyle=color;ctx.fillText(t,x,y);
+    ctx.fillStyle=color;ctx.fillText(typeof L==='function'?L(t):t,x,y);
   }
   // The helix opens locally; the unpaired coding strand passes above the enzyme.
   for(const p of dnaPoints)bonds(p.x,p.coding+10,p.template-10,

@@ -21,8 +21,9 @@ function paintCellAtlas(canvas) {
   line([[19,195],[35,211],[309,214],[331,204],[341,188]],'#315d35',2);
   // Deliberately deterministic texture (no artwork fetched from external sources).
   let seed=341;function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-  for(let i=0;i<230;i++){let x=30+random()*299,y=29+random()*174;c.fillStyle=i%4?'#70a67170':'#204c4780';c.fillRect(Math.floor(x),Math.floor(y),i%7===0?2:1,1);}
+  for(let i=0;i<100;i++){let x=30+random()*299,y=29+random()*174;c.fillStyle=i%4?'#70a67170':'#204c4780';c.fillRect(Math.floor(x),Math.floor(y),i%7===0?2:1,1);}
   // Tonoplast and the large central vacuole.
+  c.save();c.globalAlpha=.30;c.translate(225,95);c.scale(.62,.62);c.translate(-225,-95);
   const vac=[[152,43],[172,30],[251,30],[281,43],[302,66],[308,102],[303,132],[284,152],[253,162],[181,165],[156,153],[145,131],[142,103],[145,72]];
   poly(vac,'#184f51','#173e3e',4);
   poly([[156,46],[174,34],[249,34],[278,47],[298,68],[304,102],[299,130],[280,148],[251,158],[183,160],[160,149],[150,128],[147,103],[151,72]],'#66b7b0','#a4d5ba',2);
@@ -30,6 +31,7 @@ function paintCellAtlas(canvas) {
   poly([[165,54],[185,43],[245,43],[272,55],[281,65],[263,57],[245,53],[184,52],[167,63]],'#8bd1cc');
   poly([[160,123],[176,141],[205,148],[249,146],[281,135],[290,121],[285,139],[275,146],[248,153],[185,155],[164,145]],'#397d93');
   for(const [x,y,a,b] of [[189,68,35,3],[205,74,16,2],[264,114,15,2],[226,133,30,2],[170,100,10,2],[244,62,7,2]]){c.fillStyle='#87cec76b';c.fillRect(x,y,a,b);}
+  c.restore();c.save();c.globalAlpha=.3;
   // Rough endoplasmic reticulum around the nucleus.
   for(let k=0;k<4;k++){
     const x=42+k*4,y=54-k*5;
@@ -56,6 +58,7 @@ function paintCellAtlas(canvas) {
   for(const [x,y] of [[38,106],[40,124],[129,104],[134,133],[168,183],[199,191],[219,176],[308,148],[319,109],[317,70],[304,42],[90,200],[63,41]]){
     c.fillStyle='#2e5650';c.fillRect(x-1,y-1,5,4);c.fillStyle='#c2df9d';c.fillRect(x,y,2,2);c.fillStyle='#e3bb72';c.fillRect(x+2,y+2,2,1);
   }
+  c.restore();
 }
 function drawFoldedPeptide(canvas,sequence,colorFor,names) {
   const c=canvas.getContext('2d');if(!c)return;

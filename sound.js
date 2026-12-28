@@ -3,7 +3,7 @@ function createLabSound(button) {
   let enabled = true, ctx = null;
   try { enabled = localStorage.getItem('biofactory-sound') !== 'off'; } catch {}
   function update() {
-    button.textContent = 'Sonido: ' + (enabled ? 'sí' : 'no');
+    button.textContent = L('Sonido: ' + (enabled ? 'sí' : 'no'));
     button.setAttribute('aria-pressed', String(enabled));
   }
   function unlock() {
@@ -48,5 +48,5 @@ function createLabSound(button) {
   document.addEventListener('pointerdown',unlock,{passive:true});
   document.addEventListener('keydown',unlock,{passive:true});
   update();
-  return {play,unlock};
+  return {play,unlock,refresh:update};
 }

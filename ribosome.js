@@ -14,7 +14,7 @@ function drawTranslation(canvas,rna,protein,index,progress,amino,anti,colorFor,n
   const xOf=i=>cx+(i-index-shift)*step;
   const colors={A:'#b8dc70',U:'#f7d789',G:'#67c9b2',C:'#e99c92'};
   function text(t,x,y,col='#d8efc9',align='left',size=10){
-    c.fillStyle=col;c.font='bold '+size+'px ui-monospace, monospace';c.textAlign=align;c.textBaseline='middle';c.fillText(t,x,y);
+    c.fillStyle=col;c.font='bold '+size+'px ui-monospace, monospace';c.textAlign=align;c.textBaseline='middle';c.fillText(typeof L==='function'?L(t):t,x,y);
   }
   function tile(x,y,b,hi=false){
     const l=Math.round(x-(pitch-2)/2),top=Math.round(y-8),bw=Math.round(pitch-2);

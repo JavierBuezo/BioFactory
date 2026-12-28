@@ -21,3 +21,9 @@ La animación representa una burbuja local: las hebras se separan al entrar en l
 
 ## Célula explorable y transporte nuclear
 La vista general ofrece un mapa original en pixel art con vacuola, núcleo, cloroplastos, mitocondrias, retículo y Golgi; los botones de núcleo y ribosomas acercan las zonas de trabajo, conservando ambas accesibles. Antes de traducir, el ARNm debe atravesar el poro nuclear: arrástralo al poro o pulsa el botón. El ADN permanece en el núcleo. El ARNm exportado tiene su propia zona en el citoplasma. Cambiar de vista recoge las cadenas en sus zonas correspondientes sin perder la secuencia ni el compartimento. La traducción muestra las dos subunidades, el apareamiento codón-anticodón y la salida del péptido. La vista plegada es una ilustración, no una predicción de estructura ni una simulación molecular.
+
+### v7 — Compartimentos y dos idiomas
+- El núcleo tiene su propia vista: allí solo se construye y transcribe ADN. El ARNm se exporta por el poro nuclear y aparece como cadena desplazable en la célula completa.
+- La traducción ocurre directamente en el mapa citoplasmático. Los ARNt cargados se acercan desde posiciones del citoplasma.
+- Las misiones de ARNm requieren además la exportación; las de péptido, la traducción. Los orgánulos no interactivos quedan atenuados.
+- Interfaz completa en español e inglés (preferencia local). Las banderas permiten cambiar sin perder la partida; durante una animación el cambio queda bloqueado.
