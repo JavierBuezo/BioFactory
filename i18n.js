@@ -2,6 +2,7 @@
 let language='es';
 try { if(localStorage.getItem('biofactory-language')==='en')language='en'; }catch{}
 const english={
+'Código':'Code','Recursos didácticos':'Educational resources','Documentación':'Documentation',
 'Reiniciar juego':'Restart game','Repetir ejercicio':'Retry exercise','Limpiar laboratorio':'Clear laboratory','Juego reiniciado. Pulsa el núcleo para empezar.':'Game restarted. Click the nucleus to begin.','Ejercicio reiniciado. Pulsa el núcleo para empezar.':'Exercise restarted. Click the nucleus to begin.','Laboratorio limpio. Pulsa el núcleo para empezar.':'Laboratory cleared. Click the nucleus to begin.',
 
 'Fin del fragmento':'End of coding fragment',

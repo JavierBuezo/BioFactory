@@ -483,3 +483,9 @@ h2,h3{font-weight:720;letter-spacing:.005em}
    physical molecule; keep letters and terminal labels upright. */
 .float-segment .base-letter,.float-segment .chain-end,.floating-protein .float-segment .residue{transform:rotate(var(--counter-rotation,0rad))}
 .base-letter{display:block;line-height:1}
+
+/* Release credits: quiet, readable, outside the laboratory. */
+.site-footer{max-width:1500px;margin:0 auto;padding:12px 20px 20px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;border-top:1px solid #466b45;font-size:.75rem;line-height:1.55;color:var(--muted)}
+.site-footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.site-footer a:hover,.site-footer a:focus-visible{color:var(--leaf)}
+.site-footer a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
