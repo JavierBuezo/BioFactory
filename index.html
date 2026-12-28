@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BioFactory · Laboratorio molecular vegetal</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="topbar">
@@ -46,7 +46,7 @@
                 <div><h3>Nucleótidos de ADN</h3><div id="bank" class="nucleotide-bank" aria-label="Nucleótidos de ADN"></div></div>
                 <div class="draft-box"><div id="draftLabel" class="strand-label">Nuevo triplete</div><div id="draft" class="draft" aria-label="Triplete en construcción"></div></div>
               </div>
-              <div class="builder-tools"><button id="undo" type="button" disabled>↶ Deshacer base</button><button id="delete" type="button" disabled>Eliminar triplete</button></div>
+              <div class="builder-tools"><button id="undo" type="button" disabled>↶ Deshacer base</button><button id="delete" type="button" disabled>Eliminar triplete</button><button id="clearDNA" type="button" disabled>Limpiar ADN</button></div>
             </div>
             <div class="chromatin" id="dnaDock">
               <div class="strand-label duplex-label"><span>5′</span><b>ADN codificante</b><span>3′</span></div>
@@ -55,10 +55,8 @@
             </div>
             <div class="machine-stage pol-stage" id="polStage">
               <div class="stage-head"><h3>ARN polimerasa</h3><span id="polCounter" class="stage-counter" aria-hidden="true"></span></div>
-              <div class="feed-window" aria-hidden="true"><div class="feed" id="polFeed"></div></div>
+              <canvas id="transcriptionCanvas" class="transcription-canvas" aria-hidden="true"></canvas>
               <button type="button" class="machine stage-machine" id="pol" aria-label="ARN polimerasa · transcribir ADN"><span class="sprite pol-art machine-art" aria-hidden="true"></span><span class="machine-caption">Transcribir ADN</span></button>
-              <div class="read-head" aria-hidden="true"></div>
-              <div id="polOut" class="machine-output" aria-hidden="true"></div>
             </div>
             <div class="rna-zone">
               <div class="strand-label"><span>ARNm</span><span>5′ → 3′</span></div>
@@ -104,6 +102,6 @@
     </aside>
   </div>
 </main>
-<script src="engine.js"></script><script src="sound.js?v=4"></script><script src="molecules.js?v=4"></script><script src="game.js?v=4"></script>
+<script src="engine.js?v=5"></script><script src="transcription.js?v=5"></script><script src="sound.js?v=4"></script><script src="molecules.js?v=4"></script><script src="game.js?v=5"></script>
 </body>
 </html>

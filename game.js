@@ -52,6 +52,7 @@ function setDone(value) {
 function controls() {
   $('undo').disabled = busy || !draft.length;
   $('delete').disabled = busy || selected < 0;
+  $('clearDNA').disabled = !(dna || draft || rna || protein);
   $('pause').disabled = !busy;
   $('pause').textContent = paused ? 'Continuar' : 'Pausar';
   $('pause').setAttribute('aria-pressed', String(paused));
@@ -116,6 +117,12 @@ function renderProtein(fresh = false) {
 function clearProducts() {
   molecules?.clear(); rna = protein = ''; renderRNA(); renderProtein(); setDone(false);
 }
+function clearDNA() {
+  if(!dna && !draft && !rna && !protein)return;
+  epoch++; setBusy(false); clearAnimation();
+  dna = draft = ''; selected = -1; clearProducts(); renderDNA();
+  soundFx.play('drop'); status('ADN eliminado. Puedes construir una nueva cadena.');
+}
 function selectTriplet(i) {
   if(busy) return;
   molecules?.dock('dna'); selected = selected === i ? -1 : i; draft = '';
@@ -171,8 +178,8 @@ function missionPrompt() {
 function clearAnimation() {
   for(const id of ['polStage','ribStage']) $(id).classList.remove('processing');
   for(const id of ['pol','rib']) $(id).classList.remove('working');
-  for(const id of ['polFeed','ribFeed','polOut','ribOut','polCounter','ribCounter','trna']) $(id).replaceChildren();
-  for(const id of ['polFeed','ribFeed']) $(id).style.transform = '';
+  for(const id of ['ribFeed','ribOut','polCounter','ribCounter','trna']) $(id).replaceChildren();
+  for(const id of ['ribFeed']) $(id).style.transform = '';
   for(const b of aminoButtons.values()) b.classList.remove('chosen-amino');
   document.querySelectorAll('.flight').forEach(el => el.remove());
   document.querySelectorAll('.reading,.opening').forEach(el=>el.classList.remove('reading','opening'));
@@ -250,11 +257,6 @@ function markDNA(i) {
   document.querySelectorAll('.reading,.opening').forEach(el=>el.classList.remove('reading','opening'));
   const unit=$('dna').children[i];unit?.classList.add('opening');unit?.children[2]?.classList.add('reading');
 }
-function outputRNA() {
-  const out=$('polOut');out.replaceChildren();
-  const start=Math.max(0,Math.floor((rna.length-1)/3)-3)*3;
-  for(let i=start;i<rna.length;i+=3) out.append(tripletDisplay(rna.slice(i,i+3),i+3===rna.length?'emerging':''));
-}
 function outputPeptide() {
   const out=$('ribOut');out.replaceChildren();
   [...protein.slice(-6)].forEach((a,i,arr)=>out.append(bead(a,i===arr.length-1?'emerging':'')));
@@ -273,18 +275,25 @@ async function transcription() {
   if(draft) {status('Completa las tres bases del triplete antes de transcribir.','warn');return;}
   if(!dna) {status('La ARN polimerasa necesita una cadena de ADN.','warn');return;}
   molecules?.clear();setDone(false);setBusy(true);rna=protein='';renderRNA();renderProtein();clearAnimation();
-  const e=epoch, seq=transcribe(dna), count=dna.length/3;
-  $('polStage').classList.add('processing');$('pol').classList.add('working');feedChain('polFeed',dna,true);
-  status('Transcribiendo el ADN molde (3′ → 5′)...');
+  const e=epoch, coding=dna, template=complement(coding), seq=transcribeTemplate(template), count=coding.length/3;
+  const canvas=$('transcriptionCanvas');
+  const paint=(position,released=0)=>drawTranscription(canvas,coding,template,rna,position,released);
+  $('polStage').classList.add('processing');$('pol').classList.add('working');
+  status('Se abre el ADN. Solo la hebra molde se lee (3′ → 5′).');
+  paint(-4);
+  if(!await animate(500,e,p=>paint(-4+3.5*p)))return;
   for(let i=0;i<count;i++) {
-    markDNA(i);markRead('polFeed',i);$('polCounter').textContent=(i+1)+' / '+count;
+    markDNA(i);$('polCounter').textContent=(i+1)+' / '+count;
     let made=0;
     if(!await animate(1000,e,p=>{
-      moveFeed('polFeed',i,p);
       const n=Math.min(3,Math.floor(p*3+0.001));
-      if(n>made){rna+=seq.slice(i*3+made,i*3+n);made=n;renderRNA(true);outputRNA();if(n===3)soundFx.play('process');}
+      if(n>made){rna+=seq.slice(i*3+made,i*3+n);made=n;renderRNA(true);if(n===3)soundFx.play('process');}
+      paint(i*3+3*p-.5);
     })) return;
   }
+  document.querySelectorAll('.reading,.opening').forEach(el=>el.classList.remove('reading','opening'));
+  status('El ADN vuelve a aparearse y se libera el ARNm.');
+  if(!await animate(650,e,p=>paint(coding.length-.5+5.5*p,p)))return;
   clearAnimation();setBusy(false);renderRNA();result('rna');
 }
 async function translation(viaDrag=false) {
@@ -356,6 +365,7 @@ drop('rib',s=>s.startsWith('rna:')?translation(true):status('El ribosoma lee ARN
 drop('pol',s=>s.startsWith('dna:')||s.startsWith('template:')?transcription():status('La ARN polimerasa utiliza ADN como molde.','warn'));
 $('undo').onclick=()=>{if(!busy&&draft){draft=draft.slice(0,-1);soundFx.play('drop');renderDraft();status('Base retirada del triplete en construcción.');}};
 $('delete').onclick=removeSelected;
+$('clearDNA').onclick=clearDNA;
 $('levels').onclick=()=>{free=false;load();};$('free').onclick=()=>{free=true;load();};
 $('skip').onclick=()=>next(true);$('next').onclick=()=>next();$('reset').onclick=load;
 $('pause').onclick=()=>{if(busy){paused=!paused;document.body.classList.toggle('paused',paused);controls();}};

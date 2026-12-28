@@ -286,3 +286,13 @@ body.paused *{animation-play-state:paused!important}body.paused #pause{color:#21
 /* Two dashed bonds for A–T, three for G–C. */
 .bond::before{width:5px;background:none;border-left:1px dashed #c0d99c;border-right:1px dashed #c0d99c}
 .bond[data-bonds="3"]::after{left:50%;transform:translateX(-50%);background:repeating-linear-gradient(to bottom,#c0d99c 0 2px,transparent 2px 4px)}
+
+/* V5: a local transcription bubble. The coding strand travels outside the
+   active site; the DNA template passes through the enzyme while RNA emerges. */
+#clearDNA{color:#f5d399;border-color:#a98b58;background:#5a4932}
+#clearDNA:not(:disabled):hover{background:#755b3b;border-color:#e4b85e}
+.pol-stage{min-height:188px}
+.pol-stage .machine-art{top:29px;width:113px;height:113px}
+.pol-stage.processing .machine-art{top:48px;width:108px;height:108px}
+.transcription-canvas{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.pol-stage.processing .transcription-canvas{display:block}
