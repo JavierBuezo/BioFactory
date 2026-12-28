@@ -454,3 +454,28 @@ h2,h3{font-weight:720;letter-spacing:.005em}
 @media(max-width:850px) and (min-width:581px){.pore-portal{right:-33px;width:70px}.pore-art{width:70px;height:70px}.pore-portal::before{top:12px;height:45px}}
 @media(max-width:580px){.pore-portal{top:auto;bottom:-37px;right:13%;width:64px;min-height:68px;transform:none}.pore-art{width:64px;height:64px;transform:rotate(90deg)}.pore-portal::before{top:23px;left:10px;width:44px;height:20px}.pore-portal:active{transform:none}.pore-name{font-size:.70rem}.nuclear-view{padding-bottom:38px}.mission-copy h2{font-size:1.10rem}.mission-actions button,.camera-controls button,.builder-tools button{font-size:.73rem}.map-node small{display:none}.map-trna{font-size:.68rem}.map-rib-stage .stage-head h3{font-size:.75rem}.stop-banner{padding:2px 6px;font-size:.73rem;left:55%}.atlas-footer{font-size:.76rem}}
 @media(prefers-reduced-motion:reduce){.pore-portal.ready .pore-art{animation:none}}
+
+/* V9 — visual process phases and molecular polarity. */
+.phase-caption{font-size:.77rem;font-weight:650;color:#bfe3b5;text-align:center;flex:1}
+.pol-stage.processing .machine-art{opacity:0}
+.pol-stage{min-height:204px}
+.chain-end{position:absolute;z-index:4;display:block;font:700 10px/1.05 var(--sequence-font);letter-spacing:0;white-space:nowrap;color:#f6eece;background:#183c34e8;border:1px solid #9ebc8d;border-radius:4px;padding:2px 3px;pointer-events:none}
+.chain-end.end-first{left:0;top:-15px}
+.chain-end.end-last{right:0;top:-15px}
+.floating-dna .chain-end.end-coding{top:-13px;border-color:#82bfa7;color:#bde8d1}
+.floating-dna .chain-end.end-template{top:auto;bottom:-13px;border-color:#d6b77c;color:#f7dca3}
+.floating-protein .chain-end{border-color:#d4cb97;color:#f7e6a8}
+.floating-rna .chain-end{border-color:#e4b85e;color:#ffe1a1}
+.idle-trna{position:absolute;width:3.3%;height:auto;aspect-ratio:1;opacity:.22;z-index:1;pointer-events:none;animation:organelle-drift 9s ease-in-out infinite;filter:saturate(.6)}
+.idle-trna-a{left:46%;top:61%}.idle-trna-b{left:82%;top:30%;animation-delay:-4s}
+.atlas-chloro{animation:organelle-drift 13s ease-in-out infinite}
+.synthetase-flight{z-index:98;filter:drop-shadow(3px 4px 0 #173a2b99)}
+.synthetase-art{display:block;width:76px;height:76px;image-rendering:pixelated}
+.flying-adapter .sprite{width:62px;height:62px}
+.flying-adapter .residue{left:50%;top:-9px;transform:translateX(-50%);min-height:23px}
+.flying-adapter .adapter-anticodon{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);display:flex;gap:1px;font-family:var(--sequence-font);font-size:.58rem;font-weight:800;color:#f2ecd5;padding:1px 3px;background:#1a493b;border:1px solid #b9d894}
+.charging-flight .residue{box-shadow:0 0 7px #ddedbc}
+.map-rib-stage.assembling{border-color:#cce795}
+.map-rib-stage.assembling .map-trna{color:#e0efad;font-weight:650}
+@media(max-width:580px){.chain-end{font-size:9px;padding:1px 2px}.phase-caption{font-size:.67rem}.synthetase-art{width:56px;height:56px}.flying-adapter .sprite{width:49px;height:49px}}
+@media(prefers-reduced-motion:reduce){.atlas-chloro,.idle-trna{animation:none!important}}

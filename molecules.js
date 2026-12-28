@@ -65,7 +65,15 @@ function createMoleculePhysics({scene,layer,homes,pol,rib,pore,nucleus,map,mapNu
     for(let i=0;i<parts.length;i++){
       if(i){const line=document.createElement('span');line.className='molecule-link';root.append(line);links.push(line);}
       const segment=document.createElement('span');segment.className='float-segment';segment.dataset.part=String(i);
-      segment.setAttribute('aria-label',L(labels[kind])+' '+parts[i]);segment.append(buildSegment(kind,parts[i]));root.append(segment);nodes.push(segment);
+      segment.setAttribute('aria-label',L(labels[kind])+' '+parts[i]);segment.append(buildSegment(kind,parts[i]));
+      // Labels travel with the physical terminal segment, never with screen coordinates.
+      const end=(value,side,strand='')=>{
+        const flag=document.createElement('span');flag.className='chain-end end-'+side+(strand?' end-'+strand:'');
+        flag.textContent=value;flag.setAttribute('aria-hidden','true');segment.append(flag);
+      };
+      if(i===0){if(kind==='dna'){end('5′','first','coding');end('3′','first','template');}else end(kind==='rna'?'5′':'N','first');}
+      if(i===parts.length-1){if(kind==='dna'){end('3′','last','coding');end('5′','last','template');}else end(kind==='rna'?'3′':'C','last');}
+      root.append(segment);nodes.push(segment);
       const old=home.querySelector('[data-part="'+i+'"]');
       const p=positions?.[i] || (old?domCenter(old):{x:origin.x+i*rest,y:origin.y});
       points.push({x:p.x,y:p.y,px:p.x,py:p.y});

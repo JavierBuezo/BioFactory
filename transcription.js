@@ -7,7 +7,9 @@ function bubbleGeometry(dx,pitch) {
   const opening=bubbleSmooth((5.4*pitch-Math.abs(dx))/(3.1*pitch));
   return {opening,coding:66-23*opening,template:100-7*opening};
 }
-function drawTranscription(canvas,coding,template,rna,position,released=0) {
+let polAtlas=null;
+if(typeof Image!=='undefined'){polAtlas=new Image();polAtlas.src='assets/molecular-sprites.webp';}
+function drawTranscription(canvas,coding,template,rna,position,released=0,phase={}) {
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h)return;
   const scale=Math.min(2,window.devicePixelRatio||1);
@@ -17,18 +19,23 @@ function drawTranscription(canvas,coding,template,rna,position,released=0) {
   ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,w,h);
   const cx=w/2,pitch=w<260?14:17,tw=pitch-2,th=17;
   const colors={A:'#b8dc70',T:'#e6ae6e',U:'#f7d789',G:'#67c9b2',C:'#e99c92'};
+  const engagement=(phase.binding??1)*(1-(phase.leaving??0));
   const xOf=i=>cx+(i-position)*pitch;
+  const geometry=x=>{
+    const g=bubbleGeometry(x-cx,pitch),opening=g.opening*engagement;
+    return {opening,coding:66-23*opening,template:100-7*opening};
+  };
   const strandColor={coding:'#86ccb5',template:'#e3c17b',rna:'#a8dcea'};
   const visible=x=>x>-pitch*3&&x<w+pitch*3;
   const dnaPoints=[...coding].map((base,i)=>{
-    const x=xOf(i),g=bubbleGeometry(x-cx,pitch);
+    const x=xOf(i),g=geometry(x);
     return {x,...g,base,templateBase:template[i]};
   });
   const rnaPoints=[...rna].map((base,i)=>{
     const x=xOf(i),distance=Math.max(0,cx-x);
     const t=bubbleSmooth((distance-1.6*pitch)/(2.9*pitch));
     const out=t+(1-t)*released;
-    const g=bubbleGeometry(x-cx,pitch);
+    const g=geometry(x);
     return {x,y:(g.template+25)*(1-out)+153*out,base,out};
   });
   function stroke(points,key,color,offset=0,width=3) {
@@ -66,6 +73,20 @@ function drawTranscription(canvas,coding,template,rna,position,released=0) {
     ctx.fillRect(x-(align==='right'?size:0)-2,y-6,size+4,12);
     ctx.fillStyle=color;ctx.fillText(typeof L==='function'?L(t):t,x,y);
   }
+  // The enzyme physically approaches, holds the template in its active region,
+  // and departs at the end of the coding fragment.
+  const bound=phase.binding??1,leave=phase.leaving??0;
+  const px=cx-58*(1-bound)+52*leave,py=107+43*(1-bound)-33*leave;
+  const pw=112,ph=102;
+  ctx.save();ctx.globalAlpha=1-.55*leave;ctx.imageSmoothingEnabled=false;
+  if(polAtlas?.complete&&polAtlas.naturalWidth){
+    const sw=polAtlas.width/3,sh=polAtlas.height/2;
+    ctx.drawImage(polAtlas,sw,0,sw,sh,Math.round(px-pw/2),Math.round(py-ph/2),pw,ph);
+  }else{
+    ctx.fillStyle='#397869';ctx.beginPath();ctx.ellipse(px,py,pw*.41,ph*.40,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#a1c574';ctx.beginPath();ctx.ellipse(px+17,py-13,25,20,0,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
   // The helix opens locally; the unpaired coding strand passes above the enzyme.
   for(const p of dnaPoints)bonds(p.x,p.coding+10,p.template-10,
     p.base==='A'||p.base==='T'?2:3,1-p.opening);
@@ -88,6 +109,14 @@ function drawTranscription(canvas,coding,template,rna,position,released=0) {
     tile(p.x,p.template,p.templateBase,i===active&&p.opening>.8&&released===0);
   }
   for(const p of rnaPoints)tile(p.x,p.y,p.base);
+  const incoming=phase.incoming;
+  if(incoming&&incoming.base&&incoming.p<1){
+    const q=bubbleSmooth(incoming.p),x0=cx+Math.min(78,w*.22),y0=Math.min(h-22,165);
+    const targetX=xOf(incoming.index),targetY=geometry(targetX).template+25;
+    const x=x0+(targetX-x0)*q,y=y0+(targetY-y0)*q-Math.sin(Math.PI*q)*8;
+    ctx.save();ctx.globalAlpha=.55+.45*q;tile(x,y,incoming.base,true);ctx.restore();
+    if(w>360&&incoming.p<.35)label('Ribonucleótido',Math.min(w-8,x0+13),y0-12,'#d3ead5','right');
+  }
   const first=dnaPoints[0],last=dnaPoints[dnaPoints.length-1];
   if(first&&first.x>22&&first.x<w-8){label('5′',first.x-12,first.coding,strandColor.coding,'right');label('3′',first.x-12,first.template,strandColor.template,'right');}
   if(last&&last.x<w-22&&last.x>8){label('3′',last.x+12,last.coding,strandColor.coding);label('5′',last.x+12,last.template,strandColor.template);}

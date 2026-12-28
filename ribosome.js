@@ -2,7 +2,7 @@
    a cognate tRNA pairs its anticodon, the chain is transferred and emerges. */
 let ribAtlas=null;
 if(typeof Image!=='undefined'){ribAtlas=new Image();ribAtlas.src='assets/molecular-sprites.webp';}
-function drawTranslation(canvas,rna,protein,index,progress,amino,anti,colorFor,names,release=false) {
+function drawTranslation(canvas,rna,protein,index,progress,amino,anti,colorFor,names,release=false,assembly=null) {
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const scale=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*scale),H=Math.round(h*scale);
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
@@ -11,7 +11,11 @@ function drawTranslation(canvas,rna,protein,index,progress,amino,anti,colorFor,n
   const cx=w/2, step=w<280?45:53, pitch=(step-5)/3, yRNA=h*.66, yAnti=yRNA-24;
   const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
   const stopping=amino==='*';
-  const shift=stopping?0:release?1.8*progress:ease((progress-.77)/.23);
+  const assembling=assembly!==null,ap=assembly?.progress??1;
+  const dockRNA=assembling?ease((ap-.12)/.38):1;
+  const smallDock=assembling?ease(ap/.34):1;
+  const largeDock=assembling?ease((ap-.53)/.47):1;
+  const shift=assembling?-1.65*(1-dockRNA):stopping?0:release?1.8*progress:ease((progress-.77)/.23);
   const opening=stopping&&release?ease(progress):0;
   const xOf=i=>cx+(i-index-shift)*step;
   const colors={A:'#b8dc70',U:'#f7d789',G:'#67c9b2',C:'#e99c92'};
@@ -35,15 +39,21 @@ function drawTranslation(canvas,rna,protein,index,progress,amino,anti,colorFor,n
     c.fillStyle='#ffffff48';c.fillRect(x-r+1,y-r+1,r*2-2,2);
     text(names[a]||a,x,y,'#193124','center',r<10?9:10);
   }
-  // Existing original pixel artwork, separated into the two physical subunits.
+  // The small subunit arrives first; the larger subunit joins only after RNA docking.
   const subW=Math.min(185,w*.56);
+  const sx=cx-36*(1-smallDock),sy=yRNA+9+opening*16+20*(1-smallDock);
+  const lx=cx+Math.min(85,w*.2)*(1-largeDock),ly=yRNA-92-opening*20-46*(1-largeDock);
   if(ribAtlas?.complete&&ribAtlas.naturalWidth){
     const sw=ribAtlas.width/3,sh=ribAtlas.height/2,cut=sh*.58;
-    c.drawImage(ribAtlas,sw*2,0,sw,cut,cx-subW/2,yRNA-92-opening*20,subW,88);
-    c.drawImage(ribAtlas,sw*2,cut,sw,sh-cut,cx-subW*.43,yRNA+9+opening*16,subW*.86,58);
+    c.save();c.globalAlpha=assembling ? .4+.6*smallDock : 1;
+    c.drawImage(ribAtlas,sw*2,cut,sw,sh-cut,sx-subW*.43,sy,subW*.86,58);c.restore();
+    c.save();c.globalAlpha=largeDock;
+    c.drawImage(ribAtlas,sw*2,0,sw,cut,lx-subW/2,ly,subW,88);c.restore();
   }else{
-    c.fillStyle='#387e6a';c.beginPath();c.ellipse(cx,yRNA-45-opening*20,subW*.47,39,0,0,Math.PI*2);c.fill();
-    c.fillStyle='#a1bd64';c.beginPath();c.ellipse(cx,yRNA+32+opening*16,subW*.39,23,0,0,Math.PI*2);c.fill();
+    c.save();c.globalAlpha=assembling ? .4+.6*smallDock : 1;
+    c.fillStyle='#a1bd64';c.beginPath();c.ellipse(sx,sy+23,subW*.39,23,0,0,Math.PI*2);c.fill();c.restore();
+    c.save();c.globalAlpha=largeDock;
+    c.fillStyle='#387e6a';c.beginPath();c.ellipse(lx,ly+47,subW*.47,39,0,0,Math.PI*2);c.fill();c.restore();
   }
   const triplets=rna.match(/.{1,3}/g)||[];
   if(triplets.length){const left=xOf(0)-step/2,right=xOf(triplets.length-1)+step/2;connect([[left,yRNA+10],[right,yRNA+10]],'#b9dbcf',3);}
@@ -70,13 +80,20 @@ function drawTranslation(canvas,rna,protein,index,progress,amino,anti,colorFor,n
   }
   const prev=index-1,prevC=triplets[prev],prevA=prevC?code[prevC]:null;
   const currentX=xOf(index),prevX=xOf(prev);
-  if(!release&&prev>=0&&(stopping||progress<.68))tRNA(prevX,complement(prevC.replaceAll('U','T')).replaceAll('T','U'),prevA,1,0,false);
-  if(!release&&amino&&amino!=='*'&&progress>=.43){
+  if(!assembling&&!release&&prev>=0&&(stopping||progress<.68))tRNA(prevX,complement(prevC.replaceAll('U','T')).replaceAll('T','U'),prevA,1,0,false);
+  if(!assembling&&!release&&amino&&amino!=='*'&&progress>=.43){
     tRNA(currentX,anti,amino,1,0,progress<.70);
   }
   if(!release&&!stopping&&prev>=0&&progress>=.68&&progress<.92){
     const exit=(progress-.68)/.24;
     tRNA(prevX-20*exit,complement(prevC.replaceAll('U','T')).replaceAll('T','U'),prevA,1-exit,36*exit,false);
+  }
+  if(assembling&&assembly.initiator){
+    // For AUG, the charged initiator tRNA joins the small subunit before the
+    // large subunit closes. It is not charged a second time during elongation.
+    const arrival=ease(ap/.27);
+    const tx=cx-36*(1-smallDock);
+    tRNA(tx,'UAC','M',arrival,24*(1-dockRNA),true);
   }
   // The peptide's newest residue is at the acceptor end; older residues lead
   // out of the large subunit. The N-terminus precedes the growing C-terminus.
@@ -105,10 +122,19 @@ function drawTranslation(canvas,rna,protein,index,progress,amino,anti,colorFor,n
     // Connector highlights recognition of the complete stop triplet.
     if(!release&&arrival>.8){c.setLineDash([2,3]);connect([[currentX,fy+21],[currentX,yRNA-15]],'#f8b49f',2);c.setLineDash([]);}
   }
+  if(triplets.length){const first=xOf(0)-step/2-3,last=xOf(triplets.length-1)+step/2+3;
+    if(first>9&&first<w-12)text('5′',first,yRNA,'#d7f0e2','right',11,true);
+    if(last>8&&last<w-12)text('3′',last,yRNA,'#d7f0e2','left',11,true);
+  }
+  if(points.length){
+    const [nx,ny]=points[0],[ex,ey]=points.at(-1);
+    if(tail.length===protein.length&&nx>19)text('N',nx-14,ny,'#f9dfad','right',10,true);
+    if((!amino||release)&&ex<w-20)text('C',ex+14,ey,'#f9dfad','left',10,true);
+  }
   text('ARNm · 5′ → 3′',8,h-12,'#b5e5e3');
-  if(w>310){text('Subunidad grande',w-8,43,'#a5e0bb','right');text('Subunidad pequeña',w-8,h-12,'#e7d99c','right');}
+  if(w>310){if(!assembling||largeDock>0)text('Subunidad grande',w-8,43,'#a5e0bb','right');text('Subunidad pequeña',w-8,h-12,'#e7d99c','right');}
   else text('Grande',w-8,43,'#a5e0bb','right');
   if(tail.length)text('Péptido',8,30,'#f3d9a1');
   if(stopping)text('STOP',currentX,yRNA+30+(opening*4),'#ffc6aa','center',12,true);
-  else if(progress>=.43&&!release)text('ARNt',Math.min(w-25,currentX+30),yAnti-34,'#d7e9ae');
+  else if(!assembling&&progress>=.43&&!release)text('ARNt',Math.min(w-25,currentX+30),yAnti-34,'#d7e9ae');
 }

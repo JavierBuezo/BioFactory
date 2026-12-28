@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BioFactory · Laboratorio molecular vegetal</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="topbar">
@@ -56,6 +56,7 @@
             <span id="mapPore" class="map-pore" title="Poro nuclear" data-i18n-title="Poro nuclear" aria-label="Poro nuclear" data-i18n-aria-label="Poro nuclear"></span>
             <button type="button" id="mapRib" class="map-node map-rib" aria-label="Ribosoma · traducir ARNm" data-i18n-aria-label="Ribosoma · traducir ARNm"><span class="sprite rib-art"></span><span class="map-name" data-i18n="Ribosoma">Ribosoma</span><small id="mapProtein"></small></button>
             <span class="organelle-tip mito-tip" title="Mitocondria" data-i18n-title="Mitocondria"></span><span class="organelle-tip golgi-tip" title="Golgi" data-i18n-title="Golgi"></span><span class="organelle-tip er-tip" title="Retículo endoplasmático" data-i18n-title="Retículo endoplasmático"></span>
+            <span class="sprite trna-art idle-trna idle-trna-a" aria-hidden="true"></span><span class="sprite trna-art idle-trna idle-trna-b" aria-hidden="true"></span>
             <span class="atlas-particle particle-a" aria-hidden="true"></span><span class="atlas-particle particle-b" aria-hidden="true"></span><span class="atlas-particle particle-c" aria-hidden="true"></span>
             <div class="machine-stage rib-stage map-rib-stage" id="ribStage" hidden aria-label="Ribosoma en funcionamiento" data-i18n-aria-label="Ribosoma en funcionamiento">
               <div class="stage-head"><h3 data-i18n="Ribosoma">Ribosoma</h3><span id="ribCounter" class="stage-counter" aria-hidden="true"></span></div>
@@ -87,7 +88,7 @@
               <div class="strand-label duplex-label template-label"><span>3′</span><b data-i18n="ADN molde">ADN molde</b><span>5′</span></div>
             </div>
             <div class="machine-stage pol-stage" id="polStage">
-              <div class="stage-head"><h3 data-i18n="ARN polimerasa">ARN polimerasa</h3><span id="polCounter" class="stage-counter" aria-hidden="true"></span></div>
+              <div class="stage-head"><h3 data-i18n="ARN polimerasa">ARN polimerasa</h3><span id="polPhase" class="phase-caption" aria-hidden="true"></span><span id="polCounter" class="stage-counter" aria-hidden="true"></span></div>
               <canvas id="transcriptionCanvas" class="transcription-canvas" aria-hidden="true"></canvas>
               <button type="button" class="machine stage-machine" id="pol" aria-label="ARN polimerasa · transcribir ADN" data-i18n-aria-label="ARN polimerasa · transcribir ADN"><span class="sprite pol-art machine-art" aria-hidden="true"></span><span class="machine-caption" data-i18n="Transcribir ADN">Transcribir ADN</span></button>
             </div>
@@ -121,6 +122,6 @@
     </aside>
   </div>
 </main>
-<script src="i18n.js?v=8"></script><script src="engine.js?v=5"></script><script src="transcription.js?v=8"></script><script src="sound.js?v=8"></script><script src="molecules.js?v=8"></script><script src="cell-art.js?v=8"></script><script src="ribosome.js?v=8"></script><script src="game.js?v=8"></script>
+<script src="i18n.js?v=9"></script><script src="engine.js?v=5"></script><script src="transcription.js?v=9"></script><script src="sound.js?v=9"></script><script src="molecules.js?v=9"></script><script src="cell-art.js?v=9"></script><script src="ribosome.js?v=9"></script><script src="game.js?v=9"></script>
 </body>
 </html>

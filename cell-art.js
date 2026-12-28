@@ -125,3 +125,18 @@ function paintNuclearPore(canvas){
   // A subtle inner-wall glint clarifies the empty transport channel.
   px(34,24,2,4,'#75bca1');px(33,28,2,8,'#75bca1');px(34,36,2,4,'#75bca1');
 }
+function paintSynthetase(canvas){
+  const c=canvas.getContext('2d');if(!c)return;
+  c.clearRect(0,0,48,48);c.imageSmoothingEnabled=false;
+  // A distinct enzyme body and cleft, not a second tRNA or ribosomal subunit.
+  const shapes=[
+    [[[5,17],[9,9],[17,9],[20,5],[29,5],[34,10],[40,13],[44,23],[43,32],[38,39],[27,43],[18,39],[10,40],[4,31]],'#263e43'],
+    [[[7,17],[11,11],[18,11],[22,7],[28,7],[32,12],[39,15],[41,23],[40,32],[36,37],[27,40],[18,36],[11,37],[7,29]],'#739f9d'],
+    [[[9,17],[13,13],[21,13],[24,9],[29,11],[34,15],[29,20],[23,21],[15,26],[10,24]],'#b2d8be'],
+    [[[8,29],[15,28],[23,24],[29,23],[35,19],[40,23],[38,31],[34,36],[26,39],[18,34],[12,35]],'#4d827f'],
+    [[[25,12],[33,12],[35,16],[32,20],[27,20],[23,23],[18,23],[18,20],[23,16]],'#1c4644'],
+    [[[12,17],[19,15],[23,13],[21,17],[15,20],[11,20]],'#d2e8bd'],
+    [[[25,31],[32,28],[35,31],[31,35],[26,35]],'#94d0b1']
+  ];
+  for(const [pts,color] of shapes){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();}
+}

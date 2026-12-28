@@ -230,10 +230,10 @@ function missionPrompt() {
 function clearAnimation() {
   for(const id of ['polStage','ribStage']) $(id).classList.remove('processing');
   for(const id of ['pol','mapRib']) $(id).classList.remove('working');
-  for(const id of ['polCounter','ribCounter','trna']) $(id).replaceChildren();
+  for(const id of ['polCounter','polPhase','ribCounter','trna']) $(id).replaceChildren();
   $('pore').classList.remove('exporting');$('rna').classList.remove('exporting');
   $('ribStage').hidden=true;$('cellAtlas').classList.remove('translating');
-  $('ribStage').classList.remove('terminating');$('stopBanner').hidden=true;$('stopBanner').textContent='';
+  $('ribStage').classList.remove('terminating','assembling');$('stopBanner').hidden=true;$('stopBanner').textContent='';
   document.querySelectorAll('.flight').forEach(el => el.remove());
   document.querySelectorAll('.reading,.opening').forEach(el=>el.classList.remove('reading','opening'));
 }
@@ -310,23 +310,28 @@ async function transcription() {
   molecules?.clear();setDone(false);setBusy(true);rna=protein='';folded=false;stopCodon='';placeRNA('nucleus');renderRNA();renderProtein();clearAnimation();
   const e=epoch, coding=dna, template=complement(coding), seq=transcribeTemplate(template), count=coding.length/3;
   const canvas=$('transcriptionCanvas');
-  const paint=(position,released=0)=>drawTranscription(canvas,coding,template,rna,position,released);
+  const paint=(position,released=0,phase={})=>drawTranscription(canvas,coding,template,rna,position,released,phase);
   $('polStage').classList.add('processing');$('pol').classList.add('working');
+  $('polPhase').textContent=L('Unión al ADN');
   status('Se abre el ADN. Solo la hebra molde se lee (3′ → 5′).');
-  paint(-4);
-  if(!await animate(500,e,p=>paint(-4+3.5*p)))return;
+  paint(-.5,0,{binding:0});
+  if(!await animate(850,e,p=>paint(-.5,0,{binding:p*p*(3-2*p)})))return;
+  soundFx.play('join');
+  $('polPhase').textContent=L('Elongación');
   for(let i=0;i<count;i++) {
     markDNA(i);$('polCounter').textContent=(i+1)+' / '+count;
     let made=0;
     if(!await animate(1000,e,p=>{
       const n=Math.min(3,Math.floor(p*3+0.001));
       if(n>made){rna+=seq.slice(i*3+made,i*3+n);made=n;renderRNA(true);if(n===3)soundFx.play('process');}
-      paint(i*3+3*p-.5);
+      const incoming=made<3?{index:i*3+made,base:seq[i*3+made],p:Math.min(1,p*3-made)}:null;
+      paint(i*3+3*p-.5,0,{incoming});
     })) return;
   }
   document.querySelectorAll('.reading,.opening').forEach(el=>el.classList.remove('reading','opening'));
+  $('polPhase').textContent=L('Liberación del ARNm');
   status('El ADN vuelve a aparearse y se libera el ARNm.');
-  if(!await animate(650,e,p=>paint(coding.length-.5+5.5*p,p)))return;
+  if(!await animate(950,e,p=>paint(coding.length-.5+1.6*p,p,{leaving:p*p*(3-2*p)})))return;
   clearAnimation();setBusy(false);renderRNA();result('rna');
 }
 async function exportRNA(viaDrop=false){
@@ -368,26 +373,73 @@ async function exportRNA(viaDrop=false){
   placeRNA('cyto');setBusy(false);renderRNA();soundFx.play('join');setView('overview');
   if(!free&&missions[level].type==='rna')result('rna');else status('ARNm exportado. Llévalo al ribosoma.','good');
 }
+// A cytoplasmic synthetase loads the matching amino acid on an initially
+// uncharged tRNA. The enzyme is not carried into the ribosome.
+async function chargeTRNA(a,anti,i,e,paintFrame){
+  const mapRect=document.querySelector('.atlas-map').getBoundingClientRect();
+  const [sx,sy]=[[.53,.10],[.88,.12],[.36,.84],[.86,.85]][i%4];
+  const loc={x:mapRect.left+mapRect.width*sx,y:mapRect.top+mapRect.height*sy};
+  const source={getBoundingClientRect:()=>({left:loc.x,top:loc.y,width:1,height:1})};
+  const enz=make('canvas','synthetase-art');enz.width=48;enz.height=48;
+  if(enz.getContext)paintSynthetase(enz);
+  const synthetase=flight('synthetase-flight',enz);
+  const adapter=make('div','flying-adapter'),loaded=bead(a),antiLabel=make('span','adapter-anticodon',anti);
+  loaded.style.opacity='0';adapter.append(make('span','sprite trna-art'),loaded,antiLabel);
+  const carrier=flight('trna-flight charging-flight',adapter),amino=flight('amino-flight',bead(a));
+  const move=(el,x,y,opacity=1)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=String(opacity);};
+  $('trna').textContent=L('Carga por aminoacil-ARNt sintetasa')+' · '+names[a];
+  let joined=false;
+  if(!await animate(680,e,p=>{
+    const t=Math.min(1,p/.68),q=t*t*(3-2*t);
+    const trnaX=loc.x-32*(1-q),trnaY=loc.y+24*(1-q);
+    move(synthetase,loc.x+17,loc.y+5,Math.min(1,p*8,(1-p)*6));
+    move(carrier,trnaX,trnaY,Math.min(1,p*10));
+    move(amino,loc.x+38*(1-q),loc.y-42+8*q,p<.68?Math.min(1,p*10):0);
+    if(p>=.68&&!joined){joined=true;loaded.style.opacity='1';soundFx.play('charge');}
+    paintFrame?.();
+  }))return null;
+  synthetase.remove();amino.remove();carrier.classList.remove('charging-flight');
+  return {carrier,source};
+}
+function ribDestination(canvas){
+  const r=canvas.getBoundingClientRect();
+  return {getBoundingClientRect:()=>({left:r.left+r.width*.5,top:r.top+r.height*.66-95,width:1,height:1})};
+}
 async function translation(viaDrag=false) {
   if(busy||view!=='overview') return;
   if(draft) {status('Completa o deshaz el triplete pendiente antes de traducir.','warn');return;}
   if(!rna) {status('El ribosoma necesita ARNm, no ADN ni aminoácidos como molde.','warn');return;}
   if(rnaRegion!=='cyto'){status('El ARNm está en el núcleo. Llévalo primero al poro nuclear.','warn');return;}
   if(!free && missions[level].type==='protein') setDone(false);
-  const origin=molecules?.getAnchorRect('rna')||$('mapRib').getBoundingClientRect();
   molecules?.dock('rna');molecules?.dock('protein');setBusy(true);protein='';folded=false;stopCodon='';renderProtein();clearAnimation();const e=epoch;
   $('ribStage').hidden=false;$('ribStage').classList.add('processing');$('cellAtlas').classList.add('translating');$('mapRib').classList.add('working');
   const canvas=$('translationCanvas');
-  const paint=(i,p,a,anti,release=false)=>drawTranslation(canvas,rna,protein,i,p,a,anti,colorFor,names,release);
-  paint(0,0,null,null);
-  if(viaDrag!==true) {
-    const transport=make('div','transported-chain');
-    for(let i=0;i<rna.length;i+=3) transport.append(tripletDisplay(rna.slice(i,i+3)));
-    const carrier=flight('rna-flight',transport);
-    status('El ARNm se une al ribosoma.');
-    if(!await animate(500,e,p=>{positionFlight(carrier,{getBoundingClientRect:()=>origin},$('ribStage'),p,18);carrier.style.opacity=String(Math.min(1,(1-p)*4));}))return;
-    carrier.remove();
+  const paint=(i,p,a,anti,release=false,assembly=null)=>drawTranslation(canvas,rna,protein,i,p,a,anti,colorFor,names,release,assembly);
+  const firstIsAUG=rna.slice(0,3)==='AUG';
+  $('ribStage').classList.add('assembling');
+  status('Ensamblaje del ribosoma');
+  const assemble=(p,initiator=false)=>paint(0,0,null,null,false,{progress:p,initiator});
+  assemble(0);
+  // Only an actual leading AUG uses the initiator Met tRNA. Other tasks
+  // are preselected coding fragments; their sequences and rules are unchanged.
+  if(firstIsAUG){
+    const charged=await chargeTRNA('M','UAC',0,e,()=>assemble(0));
+    if(!charged)return;
+    $('trna').textContent=L('ARNt iniciador · Met');
+    if(!await animate(450,e,p=>{
+      positionFlight(charged.carrier,charged.source,ribDestination(canvas),p,12);
+      charged.carrier.style.opacity=String(Math.min(1,(1-p)*4));
+      assemble(p*.12,p>.65);
+    }))return;
+    charged.carrier.remove();
   }
+  $('trna').textContent=L('Subunidad pequeña + ARNm');
+  const assemblyStart=firstIsAUG ? .12 : 0;
+  if(!await animate(850,e,p=>assemble(assemblyStart+(.53-assemblyStart)*p,firstIsAUG)))return;
+  $('trna').textContent=L('Unión de la subunidad grande');
+  if(!await animate(700,e,p=>assemble(.53+.47*p,firstIsAUG)))return;
+  soundFx.play('join');
+  $('ribStage').classList.remove('assembling');
   status('Traduciendo el ARNm (5′ → 3′)...');
   const count=Math.floor(rna.length/3);
   let lastIndex=0;
@@ -411,26 +463,28 @@ async function translation(viaDrag=false) {
       break;
     }
     if(!a)break;
-    const mapRect=document.querySelector('.atlas-map').getBoundingClientRect();
-    const [sx,sy]=[[.57,.09],[.93,.26],[.43,.78],[.88,.85]][i%4];
-    const source={getBoundingClientRect:()=>({left:mapRect.left+mapRect.width*sx,top:mapRect.top+mapRect.height*sy,width:1,height:1})};
     const anti=complement(c.replaceAll('U','T')).replaceAll('T','U');
-    const adapter=make('div','flying-adapter');
-    adapter.append(make('span','sprite trna-art'),bead(a));
-    const carrier=flight('trna-flight',adapter);
+    const initiator=i===0&&firstIsAUG;
+    const charged=initiator?null:await chargeTRNA(a,anti,i,e,()=>paint(i,0,null,null));
+    if(!initiator&&!charged)return;
     $('trna').textContent=L('ARNt · anticodón 3′–'+anti+'–5′ · '+names[a]);
     let added=false;
-    if(!await animate(1000,e,p=>{
-      const r=$('ribStage').getBoundingClientRect();
-      const dest={getBoundingClientRect:()=>({left:r.left+r.width*.5-12,top:r.top+r.height*.33-12,width:24,height:24})};
-      positionFlight(carrier,source,dest,Math.min(1,p/.43),13);
-      carrier.style.opacity=String(p<.43?1:0);
-      if(p>=.70&&!added){added=true;protein+=a;renderProtein(true);soundFx.play('process');}
-      paint(i,p,a,anti);
+    if(!await animate(initiator?650:900,e,p=>{
+      const t=initiator ? .43+.57*p : p;
+      if(charged){
+        positionFlight(charged.carrier,charged.source,ribDestination(canvas),Math.min(1,t/.43),13);
+        charged.carrier.style.opacity=String(t<.43?1:0);
+      }
+      if(t>=.70&&!added){added=true;protein+=a;renderProtein(true);soundFx.play('process');}
+      paint(i,t,a,anti);
     }))return;
-    carrier.remove();$('rna').children[i]?.classList.remove('reading');
+    charged?.carrier.remove();$('rna').children[i]?.classList.remove('reading');
+
   }
-  if(!stopCodon&&!await animate(450,e,p=>paint(lastIndex,p,null,null,true)))return;
+  if(!stopCodon){
+    $('trna').textContent=L('Fin del fragmento');
+    if(!await animate(650,e,p=>paint(lastIndex,p,null,null,true)))return;
+  }
   clearAnimation();folded=protein.length>=3;setBusy(false);renderProtein();result('protein');
   if(stopCodon&&(free||missions[level].type!=='protein'))status(LStop(stopCodon),'good');
   if(finished && missions[level].type==='rna') setDone(true);

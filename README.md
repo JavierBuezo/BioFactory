@@ -32,3 +32,10 @@ La vista general ofrece un mapa original en pixel art con vacuola, núcleo, clor
 - Complejo del poro de ocho lóbulos, con canal, anillos y filamentos representados mediante arte pixelado original; transporte a través del icono.
 - Los tres codones STOP detienen explícitamente la lectura. Se resalta el triplete, entra un factor de liberación (no un ARNt) y se visualiza la liberación y separación de subunidades. No se traducen codones posteriores. El resultado muestra el STOP encontrado, incluso si es el primer triplete.
 - Tipografía de interfaz sans-serif del sistema, con monoespaciada reservada para bases y codones.
+
+### v9 — Ensamblaje y polaridad molecular
+- La subunidad pequeña se aproxima al ARNm y después se ensambla la grande. Un fragmento que empieza por AUG muestra un ARNt iniciador cargado con Met antes de completar el ensamblaje. Los otros fragmentos de los ejercicios conservan su traducción directa; no se modela el reconocimiento de la caperuza ni el escaneo de regiones 5′ no traducidas.
+- Las aminoacil-ARNt sintetasas aparecen de forma automatizada en distintas zonas del citoplasma. Un aminoácido se une al ARNt descargado, y este se desplaza al ribosoma; la sintetasa no viaja con él. Se usa una representación esquemática de las enzimas (sin simular ATP, edición ni factores auxiliares).
+- La ARN polimerasa se une al ADN, abre la burbuja, recibe ribonucleótidos individualmente y se separa después de finalizar el fragmento.
+- Las etiquetas 5′/3′ (incluida la hebra complementaria antiparalela) y N/C permanecen unidas a los extremos físicos de las cadenas desplazables.
+- Movimiento ambiental muy discreto. Las animaciones mantienen el reloj de pausa y cancelación, y todas las indicaciones nuevas están en español e inglés.

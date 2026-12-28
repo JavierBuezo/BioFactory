@@ -2,6 +2,9 @@
 let language='es';
 try { if(localStorage.getItem('biofactory-language')==='en')language='en'; }catch{}
 const english={
+'Fin del fragmento':'End of coding fragment',
+'Ensamblaje del ribosoma':'Ribosome assembly','Subunidad pequeña + ARNm':'Small subunit + mRNA','Unión de la subunidad grande':'Large subunit joins','ARNt iniciador · Met':'Initiator tRNA · Met','Carga por aminoacil-ARNt sintetasa':'Charging by aminoacyl-tRNA synthetase','Carga del ARNt':'tRNA charging','El fragmento ha terminado. Se libera el péptido.':'End of the fragment. Peptide released.','Unión al ADN':'DNA binding','Elongación':'Elongation','Liberación del ARNm':'mRNA release','Ribonucleótido':'Ribonucleotide',
+
 'Factor de liberación':'Release factor','Liberación del péptido':'Peptide release','Sin incorporación de aminoácidos':'No amino acid added','Péptido liberado. No se traducen los codones posteriores.':'Peptide released. Subsequent codons are not translated.','No se incorpora ningún aminoácido.':'No amino acid is added.',
 
 'Laboratorio molecular vegetal':'Plant molecular laboratory','Modo de juego':'Game mode','Misiones':'Missions','Juego libre':'Free play','Activar o desactivar el sonido':'Toggle sound','Sonido: sí':'Sound: on','Sonido: no':'Sound: off',
